@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureLedger — Public SHA-256 &amp; Solana Certificate Registry</title>
+  <meta name="description" content="Public append-only SecureLedger listing every SecureCycle sanitization certificate with SHA-256 hash, previous block hash, and Solana Devnet explorer link." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SecureCycle home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="brand-name">SecureCycle</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/">Home &amp; Ops</a>
+        <a href="/#dashboard">Dashboard</a>
+        <a href="/ledger" class="nav-active">SecureLedger</a>
+        <a href="/verify">Verify</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="mode-indicator">Public Read-Only Ledger</span>
+        <a class="btn btn-primary btn-sm" href="/verify">Check Certificate</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container section-head-row">
+        <div>
+          <p class="eyebrow">Public Transparency Registry</p>
+          <h1>SecureLedger</h1>
+          <p>Anyone can inspect every issued sanitization certificate, verify its SHA-256 hash and previous block link, and open its Solana Devnet anchor on Solscan.</p>
+        </div>
+        <button id="audit-chain-btn" type="button" class="btn btn-primary">Verify Entire Chain</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div id="chain-banner" class="chain-banner hidden" aria-live="polite"></div>
+
+        <div id="solana-banner" class="solana-note-banner">
+          <span id="solana-banner-text">Loading Solana Devnet status…</span>
+          <span class="mono" style="font-size:0.75rem;" id="ledger-count-summary">—</span>
+        </div>
+
+        <div class="toolbar-row">
+          <input id="ledger-search" type="text" placeholder="Search by Certificate ID, Device ID, owner, model, SHA-256 hash, or report ref…" aria-label="Search public SecureLedger" />
+        </div>
+
+        <div id="ledger-cards" class="chain-list"></div>
+
+        <div style="margin-top:2rem;">
+          <h2 style="font-size:1.15rem;margin:0 0 0.75rem;">Genesis &amp; Raw Block Chain</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Block</th>
+                  <th>Record</th>
+                  <th>Prev Hash</th>
+                  <th>Payload SHA-256</th>
+                  <th>Block Hash</th>
+                  <th>Timestamp (UTC)</th>
+                </tr>
+              </thead>
+              <tbody id="raw-blocks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>SecureLedger</strong> — Public verification page for SecureCycle e-waste sanitization certificates.</p>
+      <p class="muted">All certificates are <strong>DEMO — NOT A VALID CERTIFICATE</strong>.</p>
+    </div>
+  </footer>
+
+  <script src="./shared.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const { escHtml, formatInr, solanaBadgeHtml, solscanButtonHtml, shortHash } = window.SC;
+      let certificates = [];
+      let blocks = [];
+
+      function renderCertificates() {
+        const q = document.getElementById('ledger-search').value.trim().toLowerCase();
+        const filtered = certificates.filter((c) => {
+          if (!q) return true;
+          const hay = `${c.certificateId} ${c.deviceRecordId} ${c.ownerName} ${c.deviceModel} ${c.reportReference} ${c.sanitizationMethod} ${c.payloadHash} ${c.previousHash} ${c.solanaSignature || ''}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        const container = document.getElementById('ledger-cards');
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--ink-faint);">No matching certificates found in SecureLedger.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map(
+            (c) => `
+            <article class="public-cert-card">
+              <div class="public-cert-head">
+                <div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.2rem;">
+                    <span class="block-badge">Block #${c.blockIndex}</span>
+                    <strong class="mono" style="font-size:1.05rem;">${escHtml(c.certificateId)}</strong>
+                    ${solanaBadgeHtml(c.solanaStatus)}
+                    <span class="demo-stamp">DEMO</span>
+                  </div>
+                  <div style="font-size:0.86rem;color:var(--ink-muted);">
+                    ${escHtml(c.deviceModel)} (${escHtml(c.deviceCondition)}) · Owner: <strong>${escHtml(c.ownerName)}</strong> · Device: <span class="mono">${escHtml(c.deviceRecordId)}</span>
+                  </div>
+                </div>
+                <div class="btn-group">
+                  ${solscanButtonHtml(c.solanaTxUrl, c.solanaSignature)}
+                  <a class="btn btn-secondary btn-sm" href="/verify?id=${encodeURIComponent(c.certificateId)}">Tamper Check</a>
+                </div>
+              </div>
+
+              <div class="public-cert-meta">
+                <div><span>Method</span><strong>${escHtml(c.sanitizationMethod)}</strong></div>
+                <div><span>Completion Date</span><strong class="mono">${escHtml(c.completionDate)}</strong></div>
+                <div><span>Report Ref</span><strong class="mono">${escHtml(c.reportReference)}</strong></div>
+                <div><span>Estimate</span><strong class="mono">${formatInr(c.valueEstimateInr)}</strong></div>
+              </div>
+
+              <div class="block-hashes">
+                <div>
+                  <span>SHA-256 Hash</span>
+                  <code title="${escHtml(c.payloadHash)}">${escHtml(c.payloadHash)}</code>
+                </div>
+                <div>
+                  <span>Prev Hash</span>
+                  <code title="${escHtml(c.previousHash)}">${escHtml(c.previousHash)}</code>
+                </div>
+                <div>
+                  <span>Solana Devnet Signature</span>
+                  <code title="${escHtml(c.solanaSignature || '')}">${escHtml(c.solanaSignature || 'Pending')}</code>
+                </div>
+              </div>
+            </article>`
+          )
+          .join('');
+      }
+
+      function renderRawBlocks() {
+        document.getElementById('raw-blocks-tbody').innerHTML = blocks
+          .map(
+            (b) => `
+            <tr>
+              <td class="mono"><strong>#${b.block_index}</strong></td>
+              <td class="mono">${escHtml(b.certificate_id)}</td>
+              <td class="mono" title="${escHtml(b.previous_hash)}">${escHtml(shortHash(b.previous_hash, 8, 6))}</td>
+              <td class="mono" title="${escHtml(b.payload_hash)}">${escHtml(shortHash(b.payload_hash, 8, 6))}</td>
+              <td class="mono" title="${escHtml(b.block_hash)}">${escHtml(shortHash(b.block_hash, 8, 6))}</td>
+              <td class="mono">${escHtml(String(b.timestamp).replace('T', ' ').slice(0, 19))}</td>
+            </tr>`
+          )
+          .join('');
+      }
+
+      async function verifyChain() {
+        const res = await fetch('/api/ledger/verify', { cache: 'no-store' });
+        const data = await res.json();
+        const banner = document.getElementById('chain-banner');
+        banner.classList.remove('hidden', 'ok', 'bad');
+        banner.classList.add(data.valid ? 'ok' : 'bad');
+        banner.textContent = data.valid
+          ? `✓ Entire SecureLedger verified: all ${data.blockCount} blocks from Genesis (#0) to #${data.blockCount - 1} match SHA-256 hashes and previous-hash links.`
+          : `✕ Integrity failure detected: ${data.issues.map((i) => `Block #${i.blockIndex}: ${i.reason}`).join(' | ')}`;
+      }
+
+      async function load() {
+        const res = await fetch('/api/ledger', { cache: 'no-store' });
+        const data = await res.json();
+        certificates = data.certificates || [];
+        blocks = data.blocks || [];
+
+        const solBanner = document.getElementById('solana-banner');
+        const solText = document.getElementById('solana-banner-text');
+        if (data.solana?.liveSigningConfigured) {
+          solBanner.classList.add('live');
+          solText.innerHTML = `<strong>Live Solana Devnet Active</strong> — Memo transactions anchored via <code>${escHtml(data.solana.walletAddress)}</code>.`;
+        } else {
+          solText.innerHTML = `<strong>Simulated Devnet Anchors</strong> — Set <code>SOLANA_PRIVATE_KEY</code> on the server to broadcast live transactions to Solana Devnet.`;
+        }
+
+        document.getElementById('ledger-count-summary').textContent = `${certificates.length} certificates · ${blocks.length} blocks`;
+        renderCertificates();
+        renderRawBlocks();
+      }
+
+      document.getElementById('ledger-search').addEventListener('input', renderCertificates);
+      document.getElementById('audit-chain-btn').addEventListener('click', verifyChain);
+      load();
+    })();
+  </script>
+</body>
+</html>

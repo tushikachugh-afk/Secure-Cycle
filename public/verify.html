@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Certificate — SecureCycle Tamper-Proof Check</title>
+  <meta name="description" content="Tamper-proof SHA-256 certificate verification page. Change even a single letter or date and SecureCycle immediately flags the certificate as FAKE." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SecureCycle home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="brand-name">SecureCycle</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/">Home &amp; Ops</a>
+        <a href="/#dashboard">Dashboard</a>
+        <a href="/ledger">SecureLedger</a>
+        <a href="/verify" class="nav-active">Verify</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="mode-indicator">Tamper-Proof Verifier</span>
+        <a class="btn btn-secondary btn-sm" href="/ledger">All Certificates</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container section-head-row">
+        <div>
+          <p class="eyebrow">Instant Cryptographic Check</p>
+          <h1>Tamper-Proof Check</h1>
+          <p>Change even <strong>1 letter or digit</strong> in any certificate field — like altering the date from <code>2026-12-20</code> to <code>2026-12-21</code> — and the verifier immediately flags it as <strong>FAKE</strong>.</p>
+        </div>
+        <div class="cert-picker-wrap">
+          <label for="verify-cert-select" class="sr-only">Choose certificate</label>
+          <select id="verify-cert-select" aria-label="Choose certificate to verify"></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container verifier-grid">
+        <!-- Left: Editable Fields -->
+        <div class="panel-card">
+          <div class="card-head">
+            <div>
+              <h2>Certificate Credentials</h2>
+              <p class="card-sub">Edit any field to simulate forgery or verify a real certificate.</p>
+            </div>
+          </div>
+
+          <div class="btn-group" style="margin-bottom:1rem;">
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-tamper-date">Tamper Date (Dec 20 → 21)</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-tamper-letter">Change 1 Letter in Name</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset">Reset Authentic</button>
+          </div>
+
+          <form id="verify-form" class="stack-sm">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="v-cert-id">Certificate ID</label>
+                <input id="v-cert-id" type="text" class="mono" required />
+              </div>
+              <div class="field">
+                <label for="v-device-id">Device Record ID</label>
+                <input id="v-device-id" type="text" class="mono" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="v-owner">Owner Name</label>
+                <input id="v-owner" type="text" required />
+              </div>
+              <div class="field">
+                <label for="v-date">Completion Date</label>
+                <input id="v-date" type="date" class="mono" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="v-model">Phone Model</label>
+                <input id="v-model" type="text" required />
+              </div>
+              <div class="field">
+                <label for="v-condition">Condition</label>
+                <input id="v-condition" type="text" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="v-provider">Provider / Issuer</label>
+                <input id="v-provider" type="text" required />
+              </div>
+              <div class="field">
+                <label for="v-report">Report Reference</label>
+                <input id="v-report" type="text" class="mono" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="v-method">Sanitization Method</label>
+              <input id="v-method" type="text" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="v-value">Estimated Value (₹)</label>
+                <input id="v-value" type="number" class="mono" required />
+              </div>
+              <div class="field">
+                <label for="v-trust">Trust Premium (₹)</label>
+                <input id="v-trust" type="number" class="mono" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Run Official Backend Verify Check</button>
+          </form>
+        </div>
+
+        <!-- Right: Verdict & SHA-256 Diff -->
+        <div class="panel-card" aria-live="polite">
+          <div id="verdict-box" class="verdict-hero authentic">
+            <span id="verdict-icon" class="verify-icon" style="width:42px;height:42px;font-size:1.3rem;">✓</span>
+            <div>
+              <div id="verdict-word" class="verdict-word">AUTHENTIC</div>
+              <p id="verdict-sub" class="verdict-sub">Waiting for verification…</p>
+            </div>
+          </div>
+
+          <div class="hash-compare">
+            <div>
+              <div class="hash-compare-label">
+                <span>Anchored SHA-256 (Block <span id="v-block-num">#—</span>)</span>
+                <span class="mono">Ledger</span>
+              </div>
+              <code id="v-expected-hash" class="mono hash-diff-display">—</code>
+            </div>
+
+            <div>
+              <div class="hash-compare-label">
+                <span>Recomputed SHA-256</span>
+                <span id="v-diff-pct" class="mono">0% bit change</span>
+              </div>
+              <code id="v-recomputed-hash" class="mono hash-diff-display">—</code>
+            </div>
+          </div>
+
+          <div id="v-changed-wrap" class="changed-fields hidden">
+            <h4>Tampered Fields Found</h4>
+            <ul id="v-changed-list"></ul>
+          </div>
+
+          <div class="solana-box">
+            <div class="solana-box-info">
+              <strong>Solana Devnet Anchor <span id="v-sol-badge"></span></strong>
+              <code id="v-sol-sig">—</code>
+            </div>
+            <a id="v-solscan-btn" class="btn btn-solscan btn-sm" href="https://solscan.io/?cluster=devnet" target="_blank" rel="noopener noreferrer">View on Solscan ↗</a>
+          </div>
+
+          <details class="canonical-details">
+            <summary>Inspect Canonical JSON Payload</summary>
+            <pre id="v-canonical-json" class="mono code-block">—</pre>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>SecureCycle Tamper-Proof Verifier</strong> — Checks submitted certificate credentials against the immutable SQLite SHA-256 ledger.</p>
+      <p class="muted"><a href="/ledger" style="color:inherit;">Open Public SecureLedger</a></p>
+    </div>
+  </footer>
+
+  <script src="./shared.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const { escHtml, buildCanonicalPayload, sha256Hex, computeHashDiff, renderHighlightedHash, solanaBadgeHtml } = window.SC;
+      let certificates = [];
+      let currentCert = null;
+
+      function readForm() {
+        return {
+          certificateId: document.getElementById('v-cert-id').value.trim(),
+          deviceRecordId: document.getElementById('v-device-id').value.trim(),
+          ownerName: document.getElementById('v-owner').value.trim(),
+          completionDate: document.getElementById('v-date').value.trim(),
+          deviceModel: document.getElementById('v-model').value.trim(),
+          deviceCondition: document.getElementById('v-condition').value.trim(),
+          providerName: document.getElementById('v-provider').value.trim(),
+          reportReference: document.getElementById('v-report').value.trim(),
+          sanitizationMethod: document.getElementById('v-method').value.trim(),
+          valueEstimateInr: Number(document.getElementById('v-value').value || 0),
+          trustPremiumInr: Number(document.getElementById('v-trust').value || 0)
+        };
+      }
+
+      function fillForm(cert) {
+        currentCert = cert;
+        document.getElementById('v-cert-id').value = cert.certificateId;
+        document.getElementById('v-device-id').value = cert.deviceRecordId;
+        document.getElementById('v-owner').value = cert.ownerName;
+        document.getElementById('v-date').value = cert.completionDate;
+        document.getElementById('v-model').value = cert.deviceModel;
+        document.getElementById('v-condition').value = cert.deviceCondition;
+        document.getElementById('v-provider').value = cert.providerName;
+        document.getElementById('v-report').value = cert.reportReference;
+        document.getElementById('v-method').value = cert.sanitizationMethod;
+        document.getElementById('v-value').value = cert.valueEstimateInr;
+        document.getElementById('v-trust').value = cert.trustPremiumInr;
+
+        document.getElementById('v-sol-badge').innerHTML = solanaBadgeHtml(cert.solanaStatus);
+        document.getElementById('v-sol-sig').textContent = cert.solanaSignature || 'Pending';
+        document.getElementById('v-solscan-btn').href = cert.solanaTxUrl || 'https://solscan.io/?cluster=devnet';
+      }
+
+      function renderVerdict(res) {
+        const box = document.getElementById('verdict-box');
+        const icon = document.getElementById('verdict-icon');
+        const word = document.getElementById('verdict-word');
+        const sub = document.getElementById('verdict-sub');
+
+        const isAuth = Boolean(res.verified);
+        box.className = 'verdict-hero ' + (isAuth ? 'authentic' : 'fake');
+        icon.textContent = isAuth ? '✓' : '✕';
+        icon.style.background = isAuth ? 'var(--accent)' : 'var(--danger)';
+        icon.style.color = '#ffffff';
+        word.textContent = isAuth ? 'AUTHENTIC' : 'FAKE';
+        sub.textContent = res.message;
+
+        document.getElementById('v-block-num').textContent = res.blockIndex !== undefined ? `#${res.blockIndex}` : '#—';
+        document.getElementById('v-expected-hash').textContent = res.expectedPayloadHash || '—';
+
+        if (res.expectedPayloadHash && res.recomputedPayloadHash) {
+          document.getElementById('v-recomputed-hash').innerHTML = renderHighlightedHash(res.expectedPayloadHash, res.recomputedPayloadHash);
+          document.getElementById('v-diff-pct').textContent = isAuth
+            ? '0.0% bit change (exact match)'
+            : `${res.hashDiff.bitDiffPercent}% bits changed (${res.hashDiff.changedChars}/${res.hashDiff.totalChars} hex chars)`;
+        } else {
+          document.getElementById('v-recomputed-hash').textContent = '—';
+          document.getElementById('v-diff-pct').textContent = '—';
+        }
+
+        const wrap = document.getElementById('v-changed-wrap');
+        const list = document.getElementById('v-changed-list');
+        if (res.changedFields && res.changedFields.length > 0) {
+          wrap.classList.remove('hidden');
+          list.innerHTML = res.changedFields
+            .map((f) => `<li><code>${escHtml(f.field)}</code>: expected <strong>${escHtml(f.expected)}</strong>, got <strong>${escHtml(f.submitted)}</strong></li>`)
+            .join('');
+        } else {
+          wrap.classList.add('hidden');
+          list.innerHTML = '';
+        }
+
+        if (res.canonicalPayloadSubmitted) {
+          try {
+            document.getElementById('v-canonical-json').textContent = JSON.stringify(JSON.parse(res.canonicalPayloadSubmitted), null, 2);
+          } catch {
+            document.getElementById('v-canonical-json').textContent = res.canonicalPayloadSubmitted;
+          }
+        }
+      }
+
+      async function verifyLive() {
+        const candidate = readForm();
+        const anchored = certificates.find((c) => c.certificateId === candidate.certificateId);
+        if (!anchored) {
+          renderVerdict({
+            verified: false,
+            message: 'FAKE: No certificate with this ID exists in the SecureCycle ledger.'
+          });
+          return;
+        }
+        const canonicalPayload = buildCanonicalPayload(candidate);
+        const recomputed = await sha256Hex(canonicalPayload);
+        const verified = recomputed === anchored.payloadHash;
+        const changedFields = [];
+        for (const k of ['ownerName', 'deviceModel', 'deviceCondition', 'deviceRecordId', 'providerName', 'reportReference', 'sanitizationMethod', 'completionDate', 'valueEstimateInr', 'trustPremiumInr']) {
+          if (String(anchored[k] ?? '') !== String(candidate[k] ?? '')) {
+            changedFields.push({ field: k, expected: String(anchored[k] ?? ''), submitted: String(candidate[k] ?? '') });
+          }
+        }
+        renderVerdict({
+          verified,
+          blockIndex: anchored.blockIndex,
+          expectedPayloadHash: anchored.payloadHash,
+          recomputedPayloadHash: recomputed,
+          canonicalPayloadSubmitted: canonicalPayload,
+          changedFields,
+          hashDiff: computeHashDiff(anchored.payloadHash, recomputed),
+          message: verified
+            ? 'AUTHENTIC: Every field matches the SHA-256 hash anchored on the SecureCycle ledger.'
+            : 'FAKE: Even a single changed character altered the SHA-256 hash. This certificate is invalid.'
+        });
+      }
+
+      async function verifyOnBackend() {
+        const res = await fetch('/api/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(readForm())
+        });
+        const data = await res.json();
+        renderVerdict(data);
+      }
+
+      async function init() {
+        const res = await fetch('/api/certificates', { cache: 'no-store' });
+        const data = await res.json();
+        certificates = data.certificates || [];
+
+        const select = document.getElementById('verify-cert-select');
+        select.innerHTML = certificates
+          .map((c) => `<option value="${escHtml(c.certificateId)}">${escHtml(c.certificateId)} · ${escHtml(c.deviceModel)} (${escHtml(c.completionDate)})</option>`)
+          .join('');
+
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get('id');
+        const initial =
+          certificates.find((c) => c.certificateId === targetId) ||
+          certificates.find((c) => c.completionDate === '2026-12-20') ||
+          certificates[0];
+
+        if (initial) {
+          select.value = initial.certificateId;
+          fillForm(initial);
+          await verifyLive();
+        }
+
+        select.addEventListener('change', async () => {
+          const found = certificates.find((c) => c.certificateId === select.value);
+          if (found) {
+            fillForm(found);
+            await verifyLive();
+          }
+        });
+
+        document.getElementById('verify-form').addEventListener('input', verifyLive);
+        document.getElementById('verify-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          verifyOnBackend();
+        });
+
+        document.getElementById('btn-tamper-date').addEventListener('click', () => {
+          const dec20 = certificates.find((c) => c.completionDate === '2026-12-20') || currentCert;
+          if (!dec20) return;
+          select.value = dec20.certificateId;
+          fillForm(dec20);
+          document.getElementById('v-date').value = dec20.completionDate === '2026-12-20' ? '2026-12-21' : '2026-12-22';
+          verifyOnBackend();
+        });
+
+        document.getElementById('btn-tamper-letter').addEventListener('click', () => {
+          const ownerEl = document.getElementById('v-owner');
+          const orig = currentCert ? currentCert.ownerName : ownerEl.value;
+          const last = orig.slice(-1);
+          ownerEl.value = orig.slice(0, -1) + (last.toLowerCase() === 'a' ? 'e' : 'a');
+          verifyOnBackend();
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', async () => {
+          if (currentCert) {
+            fillForm(currentCert);
+            await verifyLive();
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

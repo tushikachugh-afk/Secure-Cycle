@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureCycle — True Value Finder, Operations &amp; Solana Hash Ledger</title>
+  <meta name="description" content="Estimate your old phone's value in 10 seconds, manage pickups, log 3rd-party NIST wipe reports, auto-generate SHA-256 hashes anchored for Solana Devnet, and verify certificates." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SecureCycle home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="brand-name">SecureCycle</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#calculator">Value Finder</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#certificate">Certificate</a>
+        <a href="/ledger">SecureLedger</a>
+        <a href="/verify">Verify</a>
+      </nav>
+
+      <div class="header-actions">
+        <span id="storage-mode-badge" class="mode-indicator" title="Backend mode">Connecting…</span>
+        <button id="open-pickup-btn" class="btn btn-primary btn-sm" type="button">Request Pickup</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + True Value Finder -->
+    <section class="hero" id="calculator">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">E-Waste Privacy &amp; Hash-Anchored Verification</p>
+          <h1>Don’t Sell Blind.<br />Know Your True Value in 10 Seconds.</h1>
+          <p class="hero-lead">
+            Manage device pickups, attach 3rd-party NIST wipe reports, auto-generate SHA-256 hashes anchored for Solana Devnet, and let anyone audit certificates on the public SecureLedger — even a single altered letter flags <strong>FAKE</strong>.
+          </p>
+
+          <dl class="hero-stats">
+            <div>
+              <dt>Hash Algorithm</dt>
+              <dd class="mono">SHA-256</dd>
+            </div>
+            <div>
+              <dt>Ledger Blocks</dt>
+              <dd id="stat-block-count" class="mono">—</dd>
+            </div>
+            <div>
+              <dt>Chain Integrity</dt>
+              <dd id="stat-chain-status" class="status-text">Checking…</dd>
+            </div>
+          </dl>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-secondary" href="/ledger">Open Public SecureLedger</a>
+            <a class="btn btn-secondary" href="/verify">Tamper-Proof Check</a>
+          </div>
+        </div>
+
+        <div class="calc-card" aria-labelledby="calc-heading">
+          <div class="card-head">
+            <div>
+              <h2 id="calc-heading">True Value Finder</h2>
+              <p class="card-sub">Select three details for an illustrative estimate.</p>
+            </div>
+            <span class="tag-subtle">Demo Rates</span>
+          </div>
+
+          <form id="value-form" class="stack-md">
+            <div class="field">
+              <label for="calc-model">1. Phone model</label>
+              <select id="calc-model" name="model"></select>
+            </div>
+
+            <div class="field">
+              <span class="field-label">2. Condition</span>
+              <div class="segmented" role="radiogroup" aria-label="Phone condition">
+                <label class="seg-option">
+                  <input type="radio" name="condition" value="Working" checked />
+                  <span>Working</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="condition" value="Cracked" />
+                  <span>Cracked</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="condition" value="Dead" />
+                  <span>Dead</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">3. Is personal data still inside?</span>
+              <div class="segmented segmented-2" role="radiogroup" aria-label="Personal data still inside">
+                <label class="seg-option">
+                  <input type="radio" name="dataInside" value="Yes" />
+                  <span>Yes</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="dataInside" value="No" checked />
+                  <span>No</span>
+                </label>
+              </div>
+            </div>
+          </form>
+
+          <div class="estimate-panel" aria-live="polite">
+            <div class="estimate-row">
+              <span>Parts Value</span>
+              <strong id="est-parts" class="mono">₹0</strong>
+            </div>
+            <div class="estimate-row">
+              <span>Trust Premium <span class="hint-inline">(conditional)</span></span>
+              <strong id="est-trust" class="mono accent-text">+₹0</strong>
+            </div>
+            <div class="estimate-divider"></div>
+            <div class="estimate-total">
+              <span>Total Estimated Value</span>
+              <strong id="est-total" class="mono">₹0</strong>
+            </div>
+            <p class="fine-print">
+              Illustrative sample values only — not live market prices or a guaranteed offer until confirmed by a buyer or qualified provider.
+            </p>
+          </div>
+
+          <button id="calc-pickup-btn" class="btn btn-primary btn-block" type="button">
+            Schedule Pickup &amp; Create Booking
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Operations Dashboard + Pickup Management + Add 3rd Party Report -->
+    <section class="section section-muted" id="dashboard">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Operations Dashboard</h2>
+            <p>Track all device bookings, submit 3rd-party NIST wipe reports, and auto-anchor hashes for Solana Devnet.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/ledger">View Public SecureLedger ↗</a>
+        </div>
+
+        <div id="solana-mode-banner" class="solana-note-banner">
+          <span id="solana-mode-text">Checking Solana Devnet anchoring configuration…</span>
+          <span class="mono" style="font-size:0.75rem;">Memo Program: MemoSq4g…fcHr</span>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid" aria-label="Operations dashboard metrics">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Devices</span>
+            <strong id="kpi-total" class="kpi-value">0</strong>
+            <span class="kpi-sub">All pickup bookings in database</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Wiped</span>
+            <strong id="kpi-wiped" class="kpi-value">0</strong>
+            <span class="kpi-sub">3rd-party wipe reports logged</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Certified</span>
+            <strong id="kpi-certified" class="kpi-value accent">0</strong>
+            <span class="kpi-sub">SHA-256 + Solana Devnet anchored</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pending</span>
+            <strong id="kpi-pending" class="kpi-value amber">0</strong>
+            <span class="kpi-sub">Scheduled or awaiting wipe report</span>
+          </div>
+        </div>
+
+        <div class="ops-grid">
+          <!-- Pickup Management -->
+          <div class="panel-card">
+            <div class="card-head">
+              <div>
+                <h3>Pickup Management</h3>
+                <p class="card-sub">All bookings with live status updates and quick report actions.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="ops-new-pickup-btn">+ New Pickup</button>
+            </div>
+
+            <div class="toolbar-row">
+              <input id="pickup-search" type="text" placeholder="Search by Device ID, owner, model, city…" aria-label="Search pickup bookings" />
+              <select id="pickup-status-filter" aria-label="Filter pickups by status">
+                <option value="">All Statuses</option>
+                <option value="Pickup Scheduled">Pickup Scheduled</option>
+                <option value="Picked Up">Picked Up</option>
+                <option value="Wiped">Wiped</option>
+                <option value="Certified">Certified</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Device ID</th>
+                    <th>Owner &amp; Device</th>
+                    <th>Estimate</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="pickups-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Add 3rd Party Report (Auto Hash + Solana) -->
+          <aside class="panel-card" id="add-report">
+            <h3>Add 3rd Party Report</h3>
+            <p class="card-sub">Submit a 3rd-party sanitization report. The backend automatically computes SHA-256, appends to the ledger, and anchors to Solana Devnet.</p>
+
+            <form id="report-form" class="stack-sm" style="margin-top:0.95rem;">
+              <div class="field">
+                <label for="rep-device-id">Device ID</label>
+                <select id="rep-device-id" required></select>
+              </div>
+
+              <div class="field">
+                <label for="rep-method">Sanitization Method (NIST)</label>
+                <select id="rep-method" required></select>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="rep-date">Wipe Completion Date</label>
+                  <input id="rep-date" type="date" required value="2026-12-22" />
+                </div>
+                <div class="field">
+                  <label for="rep-ref">Report Reference</label>
+                  <input id="rep-ref" type="text" placeholder="Auto if blank" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="rep-provider">3rd-Party Provider / Recycler</label>
+                <select id="rep-provider" required></select>
+              </div>
+
+              <div class="field">
+                <label for="rep-notes">Evidence Notes <span class="hint-inline">(optional)</span></label>
+                <input id="rep-notes" type="text" placeholder="e.g. Erasure log #482 verified" />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="rep-submit-btn">
+                Save Report → Auto Hash + Solana Devnet
+              </button>
+              <p id="report-feedback" class="form-feedback" aria-live="polite"></p>
+            </form>
+
+            <div id="report-success-card" class="hidden" style="margin-top:0.75rem; padding:0.8rem; border-radius:8px; background:var(--accent-soft); border:1px solid #b7d7c7; font-size:0.82rem;"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Digital Sanitization Certificate Studio -->
+    <section class="section" id="certificate">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Digital Sanitization Certificate</h2>
+            <p>Inspect issued certificates with SHA-256 hash proof, previous block link, and Solana Devnet explorer link.</p>
+          </div>
+          <div class="cert-picker-wrap">
+            <label for="cert-select" class="sr-only">Select certificate</label>
+            <select id="cert-select" aria-label="Select certificate to view"></select>
+          </div>
+        </div>
+
+        <article class="certificate-sheet" id="certificate-preview" aria-label="Digital sanitization certificate preview">
+          <div class="cert-watermark" aria-hidden="true">DEMO — NOT A VALID CERTIFICATE</div>
+
+          <div class="cert-top">
+            <div>
+              <p class="cert-brand">SECURECYCLE REGISTRY</p>
+              <h3>Data Sanitization Certificate</h3>
+            </div>
+            <span class="demo-stamp">DEMO — NOT A VALID CERTIFICATE</span>
+          </div>
+
+          <div class="cert-meta-bar">
+            <div>
+              <span class="meta-label">Certificate ID</span>
+              <strong id="cert-id" class="mono">—</strong>
+            </div>
+            <div>
+              <span class="meta-label">SecureCycle Device Record</span>
+              <strong id="cert-device-id" class="mono">—</strong>
+            </div>
+            <div>
+              <span class="meta-label">Ledger Block</span>
+              <strong id="cert-block-index" class="mono">—</strong>
+            </div>
+          </div>
+
+          <dl class="cert-fields">
+            <div>
+              <dt>Owner / Seller</dt>
+              <dd id="cert-owner">—</dd>
+            </div>
+            <div>
+              <dt>Device &amp; Condition</dt>
+              <dd id="cert-device">—</dd>
+            </div>
+            <div>
+              <dt>Provider / Issuer Name</dt>
+              <dd id="cert-provider">—</dd>
+            </div>
+            <div>
+              <dt>Report Reference</dt>
+              <dd id="cert-report" class="mono">—</dd>
+            </div>
+            <div>
+              <dt>Sanitization Method</dt>
+              <dd id="cert-method">—</dd>
+            </div>
+            <div>
+              <dt>Completion Date</dt>
+              <dd id="cert-date" class="mono">—</dd>
+            </div>
+            <div>
+              <dt>Estimated Value</dt>
+              <dd id="cert-value" class="mono">—</dd>
+            </div>
+            <div>
+              <dt>Trust Premium (Illustrative)</dt>
+              <dd id="cert-trust" class="mono">—</dd>
+            </div>
+          </dl>
+
+          <div class="cert-hash-box">
+            <div class="hash-box-head">
+              <span>SHA-256 Payload Hash</span>
+              <span class="hash-verified-label">Anchored on Block <span id="cert-block-num">#0</span></span>
+            </div>
+            <div class="hash-row">
+              <code id="cert-payload-hash" class="mono hash-code">—</code>
+              <button type="button" class="btn-icon" id="copy-payload-hash" title="Copy SHA-256 payload hash">Copy</button>
+            </div>
+
+            <div class="hash-box-head hash-box-sub">
+              <span>Previous Block Hash</span>
+            </div>
+            <code id="cert-prev-hash" class="mono hash-code hash-code-sm">—</code>
+
+            <div class="solana-box">
+              <div class="solana-box-info">
+                <strong>Solana Devnet Anchor <span id="cert-solana-badge"></span></strong>
+                <code id="cert-solana-sig">—</code>
+              </div>
+              <a id="cert-solscan-link" class="btn btn-solscan btn-sm" href="https://solscan.io/?cluster=devnet" target="_blank" rel="noopener noreferrer">
+                View on Solscan ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="cert-actions no-print">
+            <a id="cert-verify-link" class="btn btn-primary btn-sm" href="/verify">Tamper-Proof Check</a>
+            <a class="btn btn-secondary btn-sm" href="/ledger">Public SecureLedger</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="download-cert-btn">Download JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="print-cert-btn">Print</button>
+          </div>
+
+          <p class="cert-footnote">
+            Prototype display only — not evidence that any physical device has been wiped.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- CyScan Distinction -->
+    <section class="section section-muted" id="cyscan">
+      <div class="container">
+        <div class="notice-card">
+          <div>
+            <p class="eyebrow">Important Security Distinction</p>
+            <h2>CyScan Website Scanning ≠ Phone Data Wiping</h2>
+            <p>
+              <strong>CyScan.io</strong> is linked strictly as a website security scanning resource. A website security scan does <strong>not</strong> erase personal data from a phone and does <strong>not</strong> issue a device sanitization certificate. Actual device sanitization must be performed by an appropriate, qualified provider.
+            </p>
+          </div>
+          <a class="btn btn-secondary" href="https://cyscan.io" target="_blank" rel="noopener noreferrer">
+            Open CyScan.io ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>SecureCycle</strong> — Hackathon prototype with SQLite ledger, SHA-256 tamper detection, and Solana Devnet Memo anchoring.</p>
+      <p class="muted">
+        <a href="/ledger" style="color:inherit;">Public SecureLedger</a> ·
+        <a href="/verify" style="color:inherit;">Verify Certificate</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Pickup Request Demo Modal -->
+  <dialog id="pickup-modal" class="modal" aria-labelledby="pickup-modal-title">
+    <form id="pickup-form" class="modal-body" method="dialog">
+      <div class="card-head">
+        <div>
+          <h3 id="pickup-modal-title">Schedule Pickup Booking</h3>
+          <p class="card-sub">Saves a new device booking into the SecureCycle SQLite database.</p>
+        </div>
+        <button type="button" class="btn-close" id="close-pickup-btn" aria-label="Close modal">×</button>
+      </div>
+
+      <div class="pickup-summary">
+        <strong id="modal-device-label">—</strong>
+        <span id="modal-estimate-label" class="mono">—</span>
+      </div>
+
+      <div class="stack-sm">
+        <div class="field">
+          <label for="pickup-owner">Owner Name</label>
+          <input id="pickup-owner" type="text" required placeholder="e.g. Meera Patel" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="pickup-contact">Email or Phone</label>
+            <input id="pickup-contact" type="text" required placeholder="meera@example.com" />
+          </div>
+          <div class="field">
+            <label for="pickup-city">City</label>
+            <input id="pickup-city" type="text" placeholder="Mumbai" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pickup-provider">Assigned Recycler / Provider</label>
+          <select id="pickup-provider"></select>
+        </div>
+      </div>
+
+      <p class="fine-print">Demo booking only — no physical courier is dispatched.</p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancel-pickup-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="submit-pickup-btn">Save Pickup Booking</button>
+      </div>
+      <p id="pickup-feedback" class="form-feedback" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <script src="./shared.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

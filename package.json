@@ -1,0 +1,14 @@
+{
+  "name": "securecycle-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SecureCycle — True Value Finder with SQLite hash-chained ledger and SHA-256 tamper-evident sanitization certificates (hackathon prototype).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node scripts/verify.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

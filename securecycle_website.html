@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureCycle — True Value Finder &amp; SHA-256 Certificate Ledger</title>
+  <meta name="description" content="Estimate your old phone's value in 10 seconds, schedule documented e-waste pickup, and verify tamper-evident SHA-256 data sanitization certificates anchored on a hash-chained ledger." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --surface-subtle: #eff2ee;
+  --ink: #12201b;
+  --ink-muted: #4b5b55;
+  --ink-faint: #6c7a74;
+  --line: #d9e0da;
+  --line-strong: #bcc7be;
+
+  --accent: #0f5c42;
+  --accent-hover: #0a4632;
+  --accent-soft: #e6f2ec;
+
+  --danger: #b42318;
+  --danger-soft: #fef2f1;
+  --danger-line: #f5c2be;
+
+  --amber: #8f5606;
+  --amber-soft: #fdf5e6;
+  --amber-line: #eed29a;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(18, 32, 27, 0.05);
+  --shadow-md: 0 8px 24px rgba(18, 32, 27, 0.06);
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.container {
+  width: min(1160px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(246, 247, 245, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+}
+
+.site-nav a {
+  text-decoration: none;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.site-nav a:hover {
+  color: var(--ink);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.mode-indicator {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid #c5dfd2;
+  white-space: nowrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.65rem 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-sm {
+  font-size: 0.82rem;
+  padding: 0.48rem 0.85rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-subtle);
+}
+
+.btn-danger-outline {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-line);
+}
+
+.btn-danger-outline:hover {
+  background: #fde4e1;
+}
+
+.btn-icon {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-icon:hover {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+}
+
+.btn-link {
+  color: var(--ink-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.btn-link:hover {
+  color: var(--accent);
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Hero */
+.hero {
+  padding: 3.5rem 0 4rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 2.75rem;
+  align-items: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero h1 {
+  margin: 0 0 1.1rem;
+  font-size: clamp(2rem, 3.6vw, 3.05rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.hero-lead {
+  margin: 0 0 1.75rem;
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  max-width: 54ch;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.75rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-stats dt {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+  margin-bottom: 0.2rem;
+}
+
+.hero-stats dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.status-text.ok {
+  color: var(--accent);
+}
+
+.status-text.bad {
+  color: var(--danger);
+}
+
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* Cards & Panels */
+.calc-card,
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.calc-card {
+  box-shadow: var(--shadow-md);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.card-head h2,
+.card-head h3,
+.panel-card > h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+}
+
+.card-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.tag-subtle {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  white-space: nowrap;
+}
+
+/* Forms */
+.stack-md {
+  display: grid;
+  gap: 1rem;
+}
+
+.stack-sm {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.field label,
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.32rem;
+}
+
+.hint-inline {
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+input[type='text'],
+input[type='number'],
+input[type='date'],
+select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.56rem 0.72rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input.mono,
+select.mono {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15, 92, 66, 0.12);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  background: var(--surface-subtle);
+  padding: 0.28rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+
+.segmented-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seg-option {
+  position: relative;
+  margin: 0 !important;
+  cursor: pointer;
+}
+
+.seg-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seg-option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 0.44rem 0.5rem;
+  border-radius: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.seg-option input:checked + span {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.estimate-panel {
+  margin: 1.15rem 0 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.estimate-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.45rem;
+}
+
+.accent-text {
+  color: var(--accent);
+}
+
+.estimate-divider {
+  border-top: 1px dashed var(--line-strong);
+  margin: 0.6rem 0;
+}
+
+.estimate-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 700;
+}
+
+.estimate-total strong {
+  font-size: 1.5rem;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.fine-print {
+  margin: 0.65rem 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  line-height: 1.45;
+}
+
+.form-feedback {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  min-height: 1.2em;
+  color: var(--accent);
+}
+
+.form-feedback.error {
+  color: var(--danger);
+}
+
+/* Sections */
+.section {
+  padding: 3.75rem 0;
+}
+
+.section-muted {
+  background: #eef1ed;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.section-head {
+  margin-bottom: 1.75rem;
+}
+
+.section-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.section-head h2 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.025em;
+}
+
+.section-head p {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 65ch;
+}
+
+.section-head code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.08rem 0.32rem;
+}
+
+/* Journey */
+.journey-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.journey-step {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.step-num {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+}
+
+.journey-step h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.journey-step p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--ink-muted);
+}
+
+/* Certificate Studio */
+.cert-picker-wrap select {
+  min-width: 260px;
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.certificate-sheet {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
+}
+
+.cert-watermark {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(143, 86, 6, 0.09);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cert-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.cert-brand {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.cert-top h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.demo-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-line);
+  padding: 0.28rem 0.55rem;
+  border-radius: 4px;
+}
+
+.cert-meta-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.meta-label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+  margin-bottom: 0.15rem;
+}
+
+.cert-meta-bar strong {
+  font-size: 0.88rem;
+}
+
+.cert-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin: 1.15rem 0;
+}
+
+.cert-fields dt {
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  margin-bottom: 0.12rem;
+}
+
+.cert-fields dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cert-hash-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  margin: 1.15rem 0;
+}
+
+.hash-box-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 0.32rem;
+}
+
+.hash-box-sub {
+  margin-top: 0.72rem;
+}
+
+.hash-verified-label {
+  color: var(--accent);
+}
+
+.hash-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hash-code {
+  display: block;
+  flex: 1;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.45rem 0.6rem;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.hash-code-sm {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.cert-footnote {
+  margin: 0.9rem 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+}
+
+/* Verifier */
+.verifier-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.verify-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  margin-bottom: 1.1rem;
+}
+
+.verify-banner h3 {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+}
+
+.verify-banner p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.verify-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+.verify-pending {
+  background: var(--bg);
+  color: var(--ink-muted);
+}
+
+.verify-pending .verify-icon {
+  background: var(--surface-subtle);
+}
+
+.verify-ok {
+  background: var(--accent-soft);
+  border-color: #b7d7c7;
+  color: #0d4a36;
+}
+
+.verify-ok .verify-icon {
+  background: var(--accent);
+  color: #fff;
+}
+
+.verify-bad {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+
+.verify-bad .verify-icon {
+  background: var(--danger);
+  color: #fff;
+}
+
+.hash-compare {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.hash-compare-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 0.28rem;
+}
+
+.hash-diff-display {
+  display: block;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  padding: 0.62rem 0.72rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.hash-diff-display .ch-diff {
+  background: #fde0dc;
+  color: var(--danger);
+  font-weight: 600;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.hash-diff-display .ch-match {
+  color: var(--accent);
+}
+
+.changed-fields {
+  margin-top: 1rem;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-line);
+}
+
+.changed-fields h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  color: var(--danger);
+}
+
+.changed-fields ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.changed-fields li + li {
+  margin-top: 0.25rem;
+}
+
+.canonical-details {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+.canonical-details summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.code-block {
+  margin: 0.65rem 0 0;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: #16211c;
+  color: #e6eee9;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Ledger & Tabs */
+.chain-banner {
+  margin-bottom: 1.15rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+}
+
+.chain-banner.ok {
+  background: var(--accent-soft);
+  border-color: #b7d7c7;
+  color: #0d4a36;
+}
+
+.chain-banner.bad {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+
+.tab-bar {
+  display: flex;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.62rem 0.9rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.chain-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.block-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  position: relative;
+}
+
+.block-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.block-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.block-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0.18rem 0.5rem;
+  border-radius: 4px;
+}
+
+.block-badge.genesis {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.block-meta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+}
+
+.block-hashes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.block-hashes span {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+  margin-bottom: 0.15rem;
+}
+
+.block-hashes code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.34rem 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.block-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* Tables */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  min-width: 680px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.data-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+  background: var(--bg);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.16rem 0.48rem;
+  border-radius: 999px;
+}
+
+.pill-ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pill-warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.pill-bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* CyScan notice */
+.notice-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+}
+
+.notice-card h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.25rem;
+}
+
+.notice-card p:last-child {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 68ch;
+  font-size: 0.92rem;
+}
+
+.notice-card .btn {
+  flex-shrink: 0;
+}
+
+/* Footer */
+.site-footer {
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.footer-inner p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--ink-faint);
+}
+
+/* Modal */
+.modal {
+  border: none;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  width: min(490px, calc(100% - 2rem));
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(18, 32, 27, 0.22);
+}
+
+.modal::backdrop {
+  background: rgba(18, 32, 27, 0.45);
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.btn-close {
+  border: none;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pickup-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--accent-soft);
+  border: 1px solid #c5dfd2;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  font-size: 0.88rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .hero-grid,
+  .studio-grid,
+  .verifier-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .journey-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .notice-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .block-hashes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 2.25rem 0 2.75rem;
+  }
+
+  .section {
+    padding: 2.75rem 0;
+  }
+
+  .journey-grid,
+  .form-row-2,
+  .cert-meta-bar,
+  .cert-fields,
+  .hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .mode-indicator {
+    display: none;
+  }
+
+  .cert-picker-wrap select {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* Print certificate cleanly */
+@media print {
+  .site-header,
+  .hero,
+  #journey,
+  #verifier,
+  #ledger,
+  #cyscan,
+  .site-footer,
+  .no-print,
+  .section-head {
+    display: none !important;
+  }
+
+  body,
+  .section {
+    background: #ffffff;
+    padding: 0;
+  }
+
+  .studio-grid {
+    display: block;
+  }
+
+  .certificate-sheet {
+    box-shadow: none;
+    border: 2px solid #12201b;
+    max-width: 100%;
+  }
+}
+
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="SecureCycle home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="brand-name">SecureCycle</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#calculator">Value Finder</a>
+        <a href="#journey">How It Works</a>
+        <a href="#certificate">Certificate</a>
+        <a href="#verifier">Verify Hash</a>
+        <a href="#ledger">Ledger</a>
+      </nav>
+
+      <div class="header-actions">
+        <span id="storage-mode-badge" class="mode-indicator" title="Database persistence mode">Connecting…</span>
+        <button id="open-pickup-btn" class="btn btn-primary btn-sm" type="button">Request Pickup</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + True Value Finder -->
+    <section class="hero" id="calculator">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">E-Waste Privacy &amp; Verification Prototype</p>
+          <h1>Don’t Sell Blind.<br />Know Your True Value in 10 Seconds.</h1>
+          <p class="hero-lead">
+            SecureCycle increases your phone’s value through trust, transparency, and documented data sanitization — backed by SHA-256 hash certificates on an append-only ledger so altered dates or credentials fail verification instantly.
+          </p>
+
+          <dl class="hero-stats">
+            <div>
+              <dt>Hash Algorithm</dt>
+              <dd class="mono">SHA-256</dd>
+            </div>
+            <div>
+              <dt>Anchored Blocks</dt>
+              <dd id="stat-block-count" class="mono">—</dd>
+            </div>
+            <div>
+              <dt>Chain Integrity</dt>
+              <dd id="stat-chain-status" class="status-text">Checking…</dd>
+            </div>
+          </dl>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-secondary" href="#verifier">Test Tamper Detection</a>
+            <a class="btn-link" href="#cyscan">CyScan disclaimer →</a>
+          </div>
+        </div>
+
+        <div class="calc-card" aria-labelledby="calc-heading">
+          <div class="card-head">
+            <div>
+              <h2 id="calc-heading">True Value Finder</h2>
+              <p class="card-sub">Select three details for an illustrative estimate.</p>
+            </div>
+            <span class="tag-subtle">Demo Rates</span>
+          </div>
+
+          <form id="value-form" class="stack-md">
+            <div class="field">
+              <label for="calc-model">1. Phone model</label>
+              <select id="calc-model" name="model"></select>
+            </div>
+
+            <div class="field">
+              <span class="field-label">2. Condition</span>
+              <div class="segmented" role="radiogroup" aria-label="Phone condition">
+                <label class="seg-option">
+                  <input type="radio" name="condition" value="Working" checked />
+                  <span>Working</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="condition" value="Cracked" />
+                  <span>Cracked</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="condition" value="Dead" />
+                  <span>Dead</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">3. Is personal data still inside?</span>
+              <div class="segmented segmented-2" role="radiogroup" aria-label="Personal data still inside">
+                <label class="seg-option">
+                  <input type="radio" name="dataInside" value="Yes" />
+                  <span>Yes</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="dataInside" value="No" checked />
+                  <span>No</span>
+                </label>
+              </div>
+            </div>
+          </form>
+
+          <div class="estimate-panel" aria-live="polite">
+            <div class="estimate-row">
+              <span>Parts Value</span>
+              <strong id="est-parts" class="mono">₹0</strong>
+            </div>
+            <div class="estimate-row">
+              <span>Trust Premium <span class="hint-inline">(conditional)</span></span>
+              <strong id="est-trust" class="mono accent-text">+₹0</strong>
+            </div>
+            <div class="estimate-divider"></div>
+            <div class="estimate-total">
+              <span>Total Estimated Value</span>
+              <strong id="est-total" class="mono">₹0</strong>
+            </div>
+            <p class="fine-print">
+              Illustrative sample values only — not live market prices or a guaranteed offer until confirmed by a buyer or qualified provider.
+            </p>
+          </div>
+
+          <button id="calc-pickup-btn" class="btn btn-primary btn-block" type="button">
+            Schedule Pickup &amp; Create Record
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Device Journey -->
+    <section class="section section-muted" id="journey">
+      <div class="container">
+        <div class="section-head">
+          <h2>The SecureCycle Device Journey</h2>
+          <p>Every handover connects physical recycling with a tamper-evident digital credential chain.</p>
+        </div>
+
+        <ol class="journey-grid">
+          <li class="journey-step">
+            <span class="step-num mono">01</span>
+            <h3>Estimate Value</h3>
+            <p>Check your phone’s illustrative parts value and conditional trust premium in seconds.</p>
+          </li>
+          <li class="journey-step">
+            <span class="step-num mono">02</span>
+            <h3>Documented Handover</h3>
+            <p>Log a device pickup record in the SecureCycle database linked to a qualified provider.</p>
+          </li>
+          <li class="journey-step">
+            <span class="step-num mono">03</span>
+            <h3>Verified Sanitization</h3>
+            <p>The recycler records the sanitization method, report reference, and completion date.</p>
+          </li>
+          <li class="journey-step">
+            <span class="step-num mono">04</span>
+            <h3>SHA-256 Hash Anchor</h3>
+            <p>Canonical certificate data is hashed and chained into the ledger. Editing even one digit breaks the hash.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Digital Sanitization Certificate Studio -->
+    <section class="section" id="certificate">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Digital Sanitization Certificate</h2>
+            <p>Inspect issued certificates or issue a new demo certificate anchored to the SQLite hash chain.</p>
+          </div>
+          <div class="cert-picker-wrap">
+            <label for="cert-select" class="sr-only">Select certificate</label>
+            <select id="cert-select" aria-label="Select certificate to view"></select>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Left: Printable Certificate Document -->
+          <article class="certificate-sheet" id="certificate-preview" aria-label="Digital sanitization certificate preview">
+            <div class="cert-watermark" aria-hidden="true">DEMO — NOT A VALID CERTIFICATE</div>
+
+            <div class="cert-top">
+              <div>
+                <p class="cert-brand">SECURECYCLE REGISTRY</p>
+                <h3>Data Sanitization Certificate</h3>
+              </div>
+              <span class="demo-stamp">DEMO — NOT A VALID CERTIFICATE</span>
+            </div>
+
+            <div class="cert-meta-bar">
+              <div>
+                <span class="meta-label">Certificate ID</span>
+                <strong id="cert-id" class="mono">—</strong>
+              </div>
+              <div>
+                <span class="meta-label">SecureCycle Device Record</span>
+                <strong id="cert-device-id" class="mono">—</strong>
+              </div>
+              <div>
+                <span class="meta-label">Ledger Block</span>
+                <strong id="cert-block-index" class="mono">—</strong>
+              </div>
+            </div>
+
+            <dl class="cert-fields">
+              <div>
+                <dt>Owner / Seller</dt>
+                <dd id="cert-owner">—</dd>
+              </div>
+              <div>
+                <dt>Device &amp; Condition</dt>
+                <dd id="cert-device">—</dd>
+              </div>
+              <div>
+                <dt>Provider / Issuer Name</dt>
+                <dd id="cert-provider">—</dd>
+              </div>
+              <div>
+                <dt>Report Reference</dt>
+                <dd id="cert-report" class="mono">—</dd>
+              </div>
+              <div>
+                <dt>Sanitization Method</dt>
+                <dd id="cert-method">—</dd>
+              </div>
+              <div>
+                <dt>Completion Date</dt>
+                <dd id="cert-date" class="mono">—</dd>
+              </div>
+              <div>
+                <dt>Estimated Value</dt>
+                <dd id="cert-value" class="mono">—</dd>
+              </div>
+              <div>
+                <dt>Trust Premium (Illustrative)</dt>
+                <dd id="cert-trust" class="mono">—</dd>
+              </div>
+            </dl>
+
+            <div class="cert-hash-box">
+              <div class="hash-box-head">
+                <span>SHA-256 Payload Fingerprint</span>
+                <span class="hash-verified-label">Anchored on Block <span id="cert-block-num">#0</span></span>
+              </div>
+              <div class="hash-row">
+                <code id="cert-payload-hash" class="mono hash-code">—</code>
+                <button type="button" class="btn-icon" id="copy-payload-hash" title="Copy SHA-256 payload hash">Copy</button>
+              </div>
+
+              <div class="hash-box-head hash-box-sub">
+                <span>Previous Block Hash</span>
+              </div>
+              <code id="cert-prev-hash" class="mono hash-code hash-code-sm">—</code>
+
+              <div class="hash-box-head hash-box-sub">
+                <span>Current Block Hash</span>
+              </div>
+              <code id="cert-block-hash" class="mono hash-code hash-code-sm">—</code>
+            </div>
+
+            <div class="cert-actions no-print">
+              <button type="button" class="btn btn-primary btn-sm" id="send-to-verifier-btn">Verify / Test Tampering</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="download-cert-btn">Download JSON</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="print-cert-btn">Print Certificate</button>
+            </div>
+
+            <p class="cert-footnote">
+              Prototype display only — not evidence that any physical device has been wiped.
+            </p>
+          </article>
+
+          <!-- Right: Issue New Certificate Form -->
+          <aside class="panel-card no-print" aria-labelledby="issue-heading">
+            <h3 id="issue-heading">Issue &amp; Anchor Certificate</h3>
+            <p class="card-sub">Generate a real SHA-256 digest from canonical JSON fields and append a new block to the ledger.</p>
+
+            <form id="issue-form" class="stack-sm">
+              <div class="field">
+                <label for="issue-device-select">Link Existing Pickup Record <span class="hint-inline">(optional)</span></label>
+                <select id="issue-device-select">
+                  <option value="">— Create new device record —</option>
+                </select>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="issue-owner">Owner Name</label>
+                  <input id="issue-owner" type="text" required placeholder="e.g. Rohan Kulkarni" />
+                </div>
+                <div class="field">
+                  <label for="issue-contact">Contact (Email / Phone)</label>
+                  <input id="issue-contact" type="text" required placeholder="rohan@example.com" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="issue-model">Phone Model</label>
+                  <select id="issue-model"></select>
+                </div>
+                <div class="field">
+                  <label for="issue-condition">Condition</label>
+                  <select id="issue-condition">
+                    <option value="Working">Working</option>
+                    <option value="Cracked">Cracked</option>
+                    <option value="Dead">Dead</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="issue-provider">Provider / Issuer Name</label>
+                <select id="issue-provider"></select>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="issue-report">Report Reference</label>
+                  <input id="issue-report" type="text" placeholder="Auto-generated if blank" />
+                </div>
+                <div class="field">
+                  <label for="issue-date">Completion Date</label>
+                  <input id="issue-date" type="date" required value="2026-12-22" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="issue-method">Sanitization Method</label>
+                <select id="issue-method"></select>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="issue-submit-btn">
+                Compute SHA-256 &amp; Anchor to Ledger
+              </button>
+              <p id="issue-feedback" class="form-feedback" aria-live="polite"></p>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Hash Verification & Tamper Simulator -->
+    <section class="section section-muted" id="verifier">
+      <div class="container">
+        <div class="section-head">
+          <h2>SHA-256 Verification &amp; Tamper Simulator</h2>
+          <p>Edit any field below — such as changing the completion date from <code>2026-12-20</code> to <code>2026-12-21</code> — to watch the SHA-256 hash change completely and fail ledger verification.</p>
+        </div>
+
+        <div class="verifier-grid">
+          <div class="panel-card">
+            <div class="card-head">
+              <div>
+                <h3>Submitted Credential Fields</h3>
+                <p class="card-sub">Compare these values against the anchored ledger record.</p>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-danger-outline btn-sm" id="tamper-date-btn">
+                  Tamper Date (Dec 20 → 21)
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-verifier-btn">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <form id="verify-form" class="stack-sm">
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="ver-cert-id">Certificate ID</label>
+                  <input id="ver-cert-id" type="text" class="mono" required />
+                </div>
+                <div class="field">
+                  <label for="ver-device-id">Device Record ID</label>
+                  <input id="ver-device-id" type="text" class="mono" required />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="ver-owner">Owner Name</label>
+                  <input id="ver-owner" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="ver-date">Completion Date</label>
+                  <input id="ver-date" type="date" class="mono" required />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="ver-model">Phone Model</label>
+                  <input id="ver-model" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="ver-condition">Condition</label>
+                  <input id="ver-condition" type="text" required />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="ver-provider">Provider / Issuer</label>
+                  <input id="ver-provider" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="ver-report">Report Reference</label>
+                  <input id="ver-report" type="text" class="mono" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="ver-method">Sanitization Method</label>
+                <input id="ver-method" type="text" required />
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="ver-value">Estimated Value (₹)</label>
+                  <input id="ver-value" type="number" class="mono" required />
+                </div>
+                <div class="field">
+                  <label for="ver-trust">Trust Premium (₹)</label>
+                  <input id="ver-trust" type="number" class="mono" required />
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">Verify Against Ledger</button>
+            </form>
+          </div>
+
+          <div class="panel-card verify-result-card" aria-live="polite">
+            <div id="verify-banner" class="verify-banner verify-pending">
+              <span class="verify-icon" id="verify-icon">●</span>
+              <div>
+                <h3 id="verify-status-title">Ready to Verify</h3>
+                <p id="verify-status-desc">Load a certificate or edit any field to recompute its SHA-256 hash.</p>
+              </div>
+            </div>
+
+            <div class="hash-compare">
+              <div class="hash-compare-block">
+                <div class="hash-compare-label">
+                  <span>Anchored Ledger Hash (Block <span id="ver-block-num">#—</span>)</span>
+                  <span class="mono">Expected</span>
+                </div>
+                <code id="ver-expected-hash" class="mono hash-diff-display">—</code>
+              </div>
+
+              <div class="hash-compare-block">
+                <div class="hash-compare-label">
+                  <span>Recomputed SHA-256 Hash</span>
+                  <span id="ver-diff-pct" class="mono">0% bit change</span>
+                </div>
+                <code id="ver-recomputed-hash" class="mono hash-diff-display">—</code>
+              </div>
+            </div>
+
+            <div id="ver-changed-fields-wrap" class="changed-fields hidden">
+              <h4>Modified Fields Detected</h4>
+              <ul id="ver-changed-fields-list"></ul>
+            </div>
+
+            <details class="canonical-details">
+              <summary>Inspect Canonical JSON Input (Sorted Keys)</summary>
+              <pre id="ver-canonical-json" class="mono code-block">—</pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hash-Chained Ledger Explorer -->
+    <section class="section" id="ledger">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Append-Only Hash-Chained Ledger</h2>
+            <p>Each block commits to its certificate’s SHA-256 payload digest and the previous block’s hash.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary btn-sm" id="verify-chain-btn">Verify Entire Chain</button>
+          </div>
+        </div>
+
+        <div id="chain-audit-banner" class="chain-banner hidden" aria-live="polite"></div>
+
+        <div class="tab-bar" role="tablist" aria-label="Ledger database views">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="blocks">Blocks (<span id="tab-count-blocks">0</span>)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="devices">Device Records (<span id="tab-count-devices">0</span>)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit Log (<span id="tab-count-audit">0</span>)</button>
+        </div>
+
+        <div id="panel-blocks" class="tab-panel active">
+          <div id="ledger-chain-list" class="chain-list"></div>
+        </div>
+
+        <div id="panel-devices" class="tab-panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Record ID</th>
+                  <th>Owner</th>
+                  <th>Device</th>
+                  <th>Condition</th>
+                  <th>Estimate</th>
+                  <th>Provider</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="devices-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-audit" class="tab-panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Event</th>
+                  <th>Certificate</th>
+                  <th>Result</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CyScan Distinction Callout -->
+    <section class="section section-muted" id="cyscan">
+      <div class="container">
+        <div class="notice-card">
+          <div>
+            <p class="eyebrow">Important Security Distinction</p>
+            <h2>CyScan Website Scanning ≠ Phone Data Wiping</h2>
+            <p>
+              <strong>CyScan.io</strong> is included strictly as a website security scanning resource. A website security scan does <strong>not</strong> erase personal data from a mobile phone and does <strong>not</strong> issue a device sanitization certificate. Actual sanitization must be performed by an appropriate, qualified provider who supplies the sanitization report and supporting evidence.
+            </p>
+          </div>
+          <a class="btn btn-secondary" href="https://cyscan.io" target="_blank" rel="noopener noreferrer">
+            Open CyScan.io ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>SecureCycle</strong> — Hackathon prototype demonstrating SHA-256 tamper-evident sanitization certificates and a hash-chained database ledger.</p>
+      <p class="muted">All certificates and valuations shown are illustrative <strong>DEMO</strong> data.</p>
+    </div>
+  </footer>
+
+  <!-- Pickup Request Demo Modal -->
+  <dialog id="pickup-modal" class="modal" aria-labelledby="pickup-modal-title">
+    <form id="pickup-form" class="modal-body" method="dialog">
+      <div class="card-head">
+        <div>
+          <h3 id="pickup-modal-title">Schedule Demo Pickup</h3>
+          <p class="card-sub">Logs a real device handover record into the SecureCycle database.</p>
+        </div>
+        <button type="button" class="btn-close" id="close-pickup-btn" aria-label="Close modal">×</button>
+      </div>
+
+      <div class="pickup-summary" id="pickup-summary">
+        <strong id="modal-device-label">—</strong>
+        <span id="modal-estimate-label" class="mono">—</span>
+      </div>
+
+      <div class="stack-sm">
+        <div class="field">
+          <label for="pickup-owner">Your Name</label>
+          <input id="pickup-owner" type="text" required placeholder="e.g. Meera Patel" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="pickup-contact">Email or Phone</label>
+            <input id="pickup-contact" type="text" required placeholder="meera@example.com" />
+          </div>
+          <div class="field">
+            <label for="pickup-city">City</label>
+            <input id="pickup-city" type="text" placeholder="Mumbai" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pickup-provider">Preferred Provider</label>
+          <select id="pickup-provider"></select>
+        </div>
+      </div>
+
+      <p class="fine-print">
+        Demo booking only — no physical courier is dispatched. Your device record can immediately be used to issue a demo SHA-256 certificate.
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancel-pickup-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="submit-pickup-btn">Create Pickup Record</button>
+      </div>
+      <p id="pickup-feedback" class="form-feedback" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <script>
+(() => {
+  'use strict';
+
+  const GENESIS_PREV_HASH = '0'.repeat(64);
+  const LOCAL_KEY = 'securecycle_ledger_v1';
+
+  const DEFAULT_CATALOG = {
+    models: [
+      { id: 'iphone-15', name: 'Apple iPhone 15', basePartsInr: 28500, trustBonusInr: 3200 },
+      { id: 'iphone-14', name: 'Apple iPhone 14', basePartsInr: 22400, trustBonusInr: 2600 },
+      { id: 'iphone-13', name: 'Apple iPhone 13', basePartsInr: 17800, trustBonusInr: 2100 },
+      { id: 'galaxy-s24', name: 'Samsung Galaxy S24', basePartsInr: 25600, trustBonusInr: 2900 },
+      { id: 'galaxy-s23', name: 'Samsung Galaxy S23', basePartsInr: 19200, trustBonusInr: 2200 },
+      { id: 'pixel-8', name: 'Google Pixel 8', basePartsInr: 20500, trustBonusInr: 2400 },
+      { id: 'oneplus-12', name: 'OnePlus 12', basePartsInr: 21000, trustBonusInr: 2300 },
+      { id: 'xiaomi-14', name: 'Xiaomi 14', basePartsInr: 18400, trustBonusInr: 1900 }
+    ],
+    sanitizationMethods: [
+      'NIST SP 800-88 Rev. 1 (Purge)',
+      'NIST SP 800-88 Rev. 1 (Clear)',
+      'Cryptographic Erasure (Crypto-Erase)',
+      'Physical Drive Destruction (Shredding)'
+    ],
+    providers: [
+      'GreenLoop E-Waste Recyclers (Demo Provider)',
+      'EcoVault Certified Sanitizers (Demo Provider)',
+      'VeriWipe Recovery Labs (Demo Provider)'
+    ]
+  };
+
+  const CONDITION_MULT = { Working: 1.0, Cracked: 0.62, Dead: 0.28 };
+
+  const state = {
+    mode: 'local',
+    catalog: DEFAULT_CATALOG,
+    devices: [],
+    certificates: [],
+    blocks: [],
+    audit: [],
+    selectedCertId: null
+  };
+
+  // --- Shared Cryptographic Helpers (matches server src/crypto.js identically) ---
+  function sortObjectDeep(value) {
+    if (Array.isArray(value)) return value.map(sortObjectDeep);
+    if (value !== null && typeof value === 'object') {
+      const sorted = {};
+      for (const key of Object.keys(value).sort()) {
+        if (value[key] !== undefined) sorted[key] = sortObjectDeep(value[key]);
+      }
+      return sorted;
+    }
+    return value;
+  }
+
+  function buildCanonicalPayload(fields) {
+    return JSON.stringify(
+      sortObjectDeep({
+        certificateId: String(fields.certificateId || '').trim(),
+        completionDate: String(fields.completionDate || '').trim(),
+        deviceCondition: String(fields.deviceCondition || '').trim(),
+        deviceModel: String(fields.deviceModel || '').trim(),
+        deviceRecordId: String(fields.deviceRecordId || '').trim(),
+        ownerName: String(fields.ownerName || '').trim(),
+        providerName: String(fields.providerName || '').trim(),
+        reportReference: String(fields.reportReference || '').trim(),
+        sanitizationMethod: String(fields.sanitizationMethod || '').trim(),
+        trustPremiumInr: Number(fields.trustPremiumInr || 0),
+        valueEstimateInr: Number(fields.valueEstimateInr || 0)
+      })
+    );
+  }
+
+  async function sha256Hex(str) {
+    const data = new TextEncoder().encode(String(str));
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  async function computePayloadHash(fields) {
+    const canonicalPayload = buildCanonicalPayload(fields);
+    const payloadHash = await sha256Hex(canonicalPayload);
+    return { canonicalPayload, payloadHash };
+  }
+
+  async function computeBlockHash({ blockIndex, timestamp, certificateId, payloadHash, previousHash }) {
+    const preimage = [
+      Number(blockIndex),
+      String(timestamp),
+      String(certificateId),
+      String(payloadHash),
+      String(previousHash)
+    ].join('|');
+    return sha256Hex(preimage);
+  }
+
+  function computeHashDiff(expectedHex, actualHex) {
+    const a = String(expectedHex || '').toLowerCase();
+    const b = String(actualHex || '').toLowerCase();
+    const maxLen = Math.max(a.length, b.length, 64);
+    let charDiff = 0;
+    let bitDiff = 0;
+    for (let i = 0; i < maxLen; i++) {
+      const ca = a[i] || '';
+      const cb = b[i] || '';
+      if (ca !== cb) {
+        charDiff++;
+        const na = parseInt(ca || '0', 16);
+        const nb = parseInt(cb || '0', 16);
+        let x = (Number.isNaN(na) ? 0 : na) ^ (Number.isNaN(nb) ? 0 : nb);
+        while (x > 0) {
+          bitDiff += x & 1;
+          x >>= 1;
+        }
+      }
+    }
+    return {
+      changedChars: charDiff,
+      totalChars: maxLen,
+      changedBits: bitDiff,
+      totalBits: maxLen * 4,
+      bitDiffPercent: Number(((bitDiff / (maxLen * 4)) * 100).toFixed(1))
+    };
+  }
+
+  function calculateValuation(modelIdOrName, condition, dataStillInside) {
+    const model =
+      state.catalog.models.find((m) => m.id === modelIdOrName || m.name === modelIdOrName) ||
+      state.catalog.models[0];
+    const validCond = CONDITION_MULT[condition] ? condition : 'Working';
+    const partsValueInr = Math.round((model.basePartsInr * CONDITION_MULT[validCond]) / 100) * 100;
+    const dataCleared = dataStillInside === false || dataStillInside === 'No';
+    const trustFactor = validCond === 'Dead' ? 0.45 : validCond === 'Cracked' ? 0.8 : 1.0;
+    const trustPremiumInr =
+      Math.round((model.trustBonusInr * trustFactor * (dataCleared ? 1.0 : 0.6)) / 50) * 50;
+    return {
+      modelId: model.id,
+      modelName: model.name,
+      condition: validCond,
+      dataStillInside: !dataCleared,
+      partsValueInr,
+      trustPremiumInr,
+      totalEstimatedInr: partsValueInr + trustPremiumInr
+    };
+  }
+
+  function formatInr(amount) {
+    return '₹' + Number(amount || 0).toLocaleString('en-IN');
+  }
+
+  function escHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderHighlightedHash(referenceHex, actualHex) {
+    const ref = String(referenceHex || '').toLowerCase();
+    const act = String(actualHex || '').toLowerCase();
+    if (!act) return '—';
+    let out = '';
+    for (let i = 0; i < act.length; i++) {
+      const ch = escHtml(act[i]);
+      if (act[i] !== ref[i]) {
+        out += `<span class="ch-diff">${ch}</span>`;
+      } else {
+        out += `<span class="ch-match">${ch}</span>`;
+      }
+    }
+    return out;
+  }
+
+  // --- Local Web Crypto + localStorage Fallback Store ---
+  async function initLocalStore() {
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.blocks) && parsed.blocks.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    const store = { devices: [], certificates: [], blocks: [], audit: [] };
+    const genesisTimestamp = '2026-12-18T09:00:00.000Z';
+    const genesisHash = (
+      await computePayloadHash({
+        certificateId: 'GENESIS',
+        completionDate: '2026-12-18',
+        deviceCondition: 'System',
+        deviceModel: 'SecureCycle Genesis Block',
+        deviceRecordId: 'SYS-0000',
+        ownerName: 'SecureCycle Protocol',
+        providerName: 'SecureCycle Demo Registry',
+        reportReference: 'GENESIS-ANCHOR-0000',
+        sanitizationMethod: 'SHA-256 Hash Chain Initialization',
+        trustPremiumInr: 0,
+        valueEstimateInr: 0
+      })
+    ).payloadHash;
+
+    store.blocks.push({
+      block_index: 0,
+      timestamp: genesisTimestamp,
+      certificate_id: 'GENESIS',
+      payload_hash: genesisHash,
+      previous_hash: GENESIS_PREV_HASH,
+      block_hash: await computeBlockHash({
+        blockIndex: 0,
+        timestamp: genesisTimestamp,
+        certificateId: 'GENESIS',
+        payloadHash: genesisHash,
+        previousHash: GENESIS_PREV_HASH
+      }),
+      note: 'SecureCycle demo ledger genesis block'
+    });
+
+    await localIssueCertificate(store, {
+      ownerName: 'Aarav Sharma',
+      ownerContact: 'aarav.sharma@example.com',
+      deviceModel: 'Apple iPhone 14',
+      deviceCondition: 'Working',
+      dataStillInside: 'No',
+      providerName: DEFAULT_CATALOG.providers[0],
+      reportReference: 'GL-2026-8841-DEMO',
+      sanitizationMethod: DEFAULT_CATALOG.sanitizationMethods[0],
+      completionDate: '2026-12-20',
+      pickupCity: 'Bengaluru',
+      issuedAt: '2026-12-20T14:20:00.000Z'
+    });
+
+    await localIssueCertificate(store, {
+      ownerName: 'Priya Nair',
+      ownerContact: 'priya.nair@example.com',
+      deviceModel: 'Samsung Galaxy S23',
+      deviceCondition: 'Cracked',
+      dataStillInside: 'Yes',
+      providerName: DEFAULT_CATALOG.providers[1],
+      reportReference: 'EV-2026-4192-DEMO',
+      sanitizationMethod: DEFAULT_CATALOG.sanitizationMethods[2],
+      completionDate: '2026-12-21',
+      pickupCity: 'Pune',
+      issuedAt: '2026-12-21T16:45:00.000Z'
+    });
+
+    saveLocalStore(store);
+    return store;
+  }
+
+  function saveLocalStore(store) {
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(store));
+    } catch {
+      // ignore quota errors
+    }
+  }
+
+  function localCreateDevice(store, input) {
+    const val = calculateValuation(input.phoneModel, input.condition, input.dataStillInside);
+    const id = `DEV-2026-${String(store.devices.length + 1).padStart(4, '0')}`;
+    const dev = {
+      id,
+      owner_name: String(input.ownerName || '').trim(),
+      owner_contact: String(input.ownerContact || 'demo@securecycle.local').trim(),
+      phone_model: val.modelName,
+      device_condition: val.condition,
+      data_still_inside: val.dataStillInside ? 1 : 0,
+      parts_value_inr: val.partsValueInr,
+      trust_premium_inr: val.trustPremiumInr,
+      total_estimate_inr: val.totalEstimatedInr,
+      provider_name: String(input.providerName || DEFAULT_CATALOG.providers[0]).trim(),
+      pickup_city: String(input.pickupCity || '').trim(),
+      status: input.status || 'Pickup Scheduled',
+      created_at: input.createdAt || new Date().toISOString()
+    };
+    store.devices.unshift(dev);
+    store.audit.unshift({
+      id: store.audit.length + 1,
+      event_type: 'PICKUP_CREATED',
+      certificate_id: null,
+      result: 'OK',
+      details: `Device record ${id} created for ${val.modelName} (${dev.owner_name}).`,
+      created_at: dev.created_at
+    });
+    return dev;
+  }
+
+  async function localIssueCertificate(store, input) {
+    let dev = input.deviceRecordId ? store.devices.find((d) => d.id === input.deviceRecordId) : null;
+    if (!dev) {
+      dev = localCreateDevice(store, {
+        ownerName: input.ownerName,
+        ownerContact: input.ownerContact,
+        phoneModel: input.deviceModel,
+        condition: input.deviceCondition,
+        dataStillInside: input.dataStillInside || 'No',
+        providerName: input.providerName,
+        pickupCity: input.pickupCity || '',
+        status: 'Sanitized & Certified',
+        createdAt: input.issuedAt
+      });
+    } else {
+      dev.status = 'Sanitized & Certified';
+    }
+
+    const certificateId = `SC-2026-${String(store.certificates.length + 1).padStart(4, '0')}`;
+    const issuedAt = input.issuedAt || new Date().toISOString();
+    const fields = {
+      certificateId,
+      completionDate: input.completionDate,
+      deviceCondition: input.deviceCondition || dev.device_condition,
+      deviceModel: input.deviceModel || dev.phone_model,
+      deviceRecordId: dev.id,
+      ownerName: input.ownerName || dev.owner_name,
+      providerName: input.providerName || dev.provider_name,
+      reportReference: input.reportReference || `RPT-${certificateId.replace('SC-', '')}-DEMO`,
+      sanitizationMethod: input.sanitizationMethod || DEFAULT_CATALOG.sanitizationMethods[0],
+      trustPremiumInr: Number(dev.trust_premium_inr),
+      valueEstimateInr: Number(dev.total_estimate_inr)
+    };
+
+    const { canonicalPayload, payloadHash } = await computePayloadHash(fields);
+    const tip = store.blocks[store.blocks.length - 1];
+    const blockIndex = tip ? tip.block_index + 1 : 0;
+    const previousHash = tip ? tip.block_hash : GENESIS_PREV_HASH;
+    const blockHash = await computeBlockHash({
+      blockIndex,
+      timestamp: issuedAt,
+      certificateId,
+      payloadHash,
+      previousHash
+    });
+
+    store.blocks.push({
+      block_index: blockIndex,
+      timestamp: issuedAt,
+      certificate_id: certificateId,
+      payload_hash: payloadHash,
+      previous_hash: previousHash,
+      block_hash: blockHash,
+      note: `DEMO certificate issued for ${fields.deviceModel} (${fields.completionDate})`
+    });
+
+    const cert = {
+      ...fields,
+      canonicalPayload,
+      payloadHash,
+      blockIndex,
+      blockTimestamp: issuedAt,
+      previousHash,
+      blockHash,
+      issuedAt,
+      demoNotice: 'DEMO — NOT A VALID CERTIFICATE'
+    };
+    store.certificates.unshift(cert);
+    store.audit.unshift({
+      id: store.audit.length + 1,
+      event_type: 'CERTIFICATE_ISSUED',
+      certificate_id: certificateId,
+      result: 'ANCHORED',
+      details: `Anchored to Block #${blockIndex} with SHA-256 ${payloadHash.slice(0, 16)}…`,
+      created_at: issuedAt
+    });
+    return cert;
+  }
+
+  // --- Data Layer (Auto-detect API vs Standalone File) ---
+  async function loadInitialState() {
+    const modeBadge = document.getElementById('storage-mode-badge');
+    const canTryApi = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+    if (canTryApi) {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          state.mode = 'api';
+          state.catalog = data.catalog;
+          state.devices = data.devices;
+          state.certificates = data.certificates;
+          state.blocks = data.blocks;
+          state.audit = data.audit;
+          modeBadge.textContent = 'SQLite + API';
+          modeBadge.title = 'Connected to Node.js backend with persistent SQLite ledger';
+          return;
+        }
+      } catch {
+        // Fallback to local Web Crypto store when opened standalone
+      }
+    }
+
+    const store = await initLocalStore();
+    state.mode = 'local';
+    state.devices = store.devices;
+    state.certificates = store.certificates;
+    state.blocks = store.blocks;
+    state.audit = store.audit;
+    modeBadge.textContent = 'Local WebCrypto';
+    modeBadge.title = 'Running standalone in browser using Web Crypto SHA-256 and localStorage';
+  }
+
+  async function refreshState() {
+    if (state.mode === 'api') {
+      const res = await fetch('/api/state', { cache: 'no-store' });
+      const data = await res.json();
+      state.devices = data.devices;
+      state.certificates = data.certificates;
+      state.blocks = data.blocks;
+      state.audit = data.audit;
+    } else {
+      saveLocalStore({
+        devices: state.devices,
+        certificates: state.certificates,
+        blocks: state.blocks,
+        audit: state.audit
+      });
+    }
+  }
+
+  async function apiCreatePickup(payload) {
+    if (state.mode === 'api') {
+      const res = await fetch('/api/pickups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to create pickup record.');
+      await refreshState();
+      return data.device;
+    }
+    const dev = localCreateDevice(state, payload);
+    await refreshState();
+    return dev;
+  }
+
+  async function apiIssueCertificate(payload) {
+    if (state.mode === 'api') {
+      const res = await fetch('/api/certificates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to issue certificate.');
+      await refreshState();
+      return data.certificate;
+    }
+    const cert = await localIssueCertificate(state, payload);
+    await refreshState();
+    return cert;
+  }
+
+  async function apiVerifyCertificate(candidate) {
+    if (state.mode === 'api') {
+      const res = await fetch('/api/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(candidate)
+      });
+      const data = await res.json();
+      await refreshState();
+      return data;
+    }
+
+    const anchored = state.certificates.find((c) => c.certificateId === candidate.certificateId);
+    if (!anchored) {
+      return {
+        status: 'NOT_FOUND',
+        verified: false,
+        certificateId: candidate.certificateId,
+        message: 'No certificate with this ID exists in the local ledger.'
+      };
+    }
+
+    const { canonicalPayload, payloadHash: recomputedPayloadHash } = await computePayloadHash(candidate);
+    const verified = recomputedPayloadHash === anchored.payloadHash;
+    const changedFields = [];
+    const keys = [
+      'ownerName',
+      'deviceModel',
+      'deviceCondition',
+      'deviceRecordId',
+      'providerName',
+      'reportReference',
+      'sanitizationMethod',
+      'completionDate',
+      'valueEstimateInr',
+      'trustPremiumInr'
+    ];
+    for (const k of keys) {
+      if (String(anchored[k] ?? '') !== String(candidate[k] ?? '')) {
+        changedFields.push({ field: k, expected: String(anchored[k] ?? ''), submitted: String(candidate[k] ?? '') });
+      }
+    }
+    const hashDiff = computeHashDiff(anchored.payloadHash, recomputedPayloadHash);
+    state.audit.unshift({
+      id: state.audit.length + 1,
+      event_type: 'VERIFY_CHECK',
+      certificate_id: candidate.certificateId,
+      result: verified ? 'VERIFIED' : 'TAMPERED',
+      details: verified
+        ? `SHA-256 matched Block #${anchored.blockIndex}.`
+        : `Hash mismatch (${hashDiff.bitDiffPercent}% bits changed).`,
+      created_at: new Date().toISOString()
+    });
+    await refreshState();
+    return {
+      status: verified ? 'VERIFIED' : 'TAMPERED',
+      verified,
+      certificateId: candidate.certificateId,
+      blockIndex: anchored.blockIndex,
+      expectedPayloadHash: anchored.payloadHash,
+      recomputedPayloadHash,
+      canonicalPayloadSubmitted: canonicalPayload,
+      changedFields,
+      hashDiff,
+      message: verified
+        ? 'Credentials match the SHA-256 digest anchored in the ledger.'
+        : 'TAMPER DETECTED: One or more credential fields changed after issuance, producing a different SHA-256 hash.'
+    };
+  }
+
+  async function apiVerifyChain() {
+    if (state.mode === 'api') {
+      const res = await fetch('/api/ledger/verify', { cache: 'no-store' });
+      const result = await res.json();
+      await refreshState();
+      return result;
+    }
+
+    const issues = [];
+    let expectedPrev = GENESIS_PREV_HASH;
+    for (let i = 0; i < state.blocks.length; i++) {
+      const b = state.blocks[i];
+      if (b.previous_hash !== expectedPrev) {
+        issues.push({ blockIndex: b.block_index, reason: 'Broken previousHash link.' });
+      }
+      const recomputed = await computeBlockHash({
+        blockIndex: b.block_index,
+        timestamp: b.timestamp,
+        certificateId: b.certificate_id,
+        payloadHash: b.payload_hash,
+        previousHash: b.previous_hash
+      });
+      if (recomputed !== b.block_hash) {
+        issues.push({ blockIndex: b.block_index, reason: 'Block hash mismatch.' });
+      }
+      expectedPrev = b.block_hash;
+    }
+    const valid = issues.length === 0;
+    state.audit.unshift({
+      id: state.audit.length + 1,
+      event_type: 'CHAIN_AUDIT',
+      certificate_id: null,
+      result: valid ? 'VALID' : 'BROKEN',
+      details: valid ? `Verified all ${state.blocks.length} blocks.` : `${issues.length} issue(s) found.`,
+      created_at: new Date().toISOString()
+    });
+    await refreshState();
+    return { valid, blockCount: state.blocks.length, issues };
+  }
+
+  // --- UI Population & Rendering ---
+  function populateSelects() {
+    const modelOptions = state.catalog.models
+      .map((m) => `<option value="${escHtml(m.id)}">${escHtml(m.name)}</option>`)
+      .join('');
+    document.getElementById('calc-model').innerHTML = modelOptions;
+    document.getElementById('calc-model').value = 'iphone-14';
+    document.getElementById('issue-model').innerHTML = modelOptions;
+    document.getElementById('issue-model').value = 'iphone-15';
+
+    const providerOptions = state.catalog.providers
+      .map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`)
+      .join('');
+    document.getElementById('issue-provider').innerHTML = providerOptions;
+    document.getElementById('pickup-provider').innerHTML = providerOptions;
+
+    document.getElementById('issue-method').innerHTML = state.catalog.sanitizationMethods
+      .map((m) => `<option value="${escHtml(m)}">${escHtml(m)}</option>`)
+      .join('');
+  }
+
+  function updateCalculator() {
+    const modelId = document.getElementById('calc-model').value;
+    const condition = document.querySelector('input[name="condition"]:checked')?.value || 'Working';
+    const dataInside = document.querySelector('input[name="dataInside"]:checked')?.value || 'No';
+    const val = calculateValuation(modelId, condition, dataInside);
+
+    document.getElementById('est-parts').textContent = formatInr(val.partsValueInr);
+    document.getElementById('est-trust').textContent = `+${formatInr(val.trustPremiumInr)}`;
+    document.getElementById('est-total').textContent = formatInr(val.totalEstimatedInr);
+    return val;
+  }
+
+  function getSelectedCertificate() {
+    if (!state.certificates.length) return null;
+    return (
+      state.certificates.find((c) => c.certificateId === state.selectedCertId) ||
+      state.certificates[0]
+    );
+  }
+
+  function renderCertificatePicker() {
+    const select = document.getElementById('cert-select');
+    select.innerHTML = state.certificates
+      .map(
+        (c) =>
+          `<option value="${escHtml(c.certificateId)}">${escHtml(c.certificateId)} · ${escHtml(c.deviceModel)} (${escHtml(c.completionDate)})</option>`
+      )
+      .join('');
+
+    const current = getSelectedCertificate();
+    if (current) {
+      state.selectedCertId = current.certificateId;
+      select.value = current.certificateId;
+    }
+
+    const devSelect = document.getElementById('issue-device-select');
+    const prevVal = devSelect.value;
+    devSelect.innerHTML =
+      '<option value="">— Create new device record —</option>' +
+      state.devices
+        .map(
+          (d) =>
+            `<option value="${escHtml(d.id)}">${escHtml(d.id)} · ${escHtml(d.owner_name)} (${escHtml(d.phone_model)})</option>`
+        )
+        .join('');
+    if (state.devices.some((d) => d.id === prevVal)) devSelect.value = prevVal;
+  }
+
+  function renderCertificatePreview() {
+    const cert = getSelectedCertificate();
+    if (!cert) return;
+
+    document.getElementById('cert-id').textContent = cert.certificateId;
+    document.getElementById('cert-device-id').textContent = cert.deviceRecordId;
+    document.getElementById('cert-block-index').textContent = `#${cert.blockIndex}`;
+    document.getElementById('cert-block-num').textContent = `#${cert.blockIndex}`;
+    document.getElementById('cert-owner').textContent = cert.ownerName;
+    document.getElementById('cert-device').textContent = `${cert.deviceModel} (${cert.deviceCondition})`;
+    document.getElementById('cert-provider').textContent = cert.providerName;
+    document.getElementById('cert-report').textContent = cert.reportReference;
+    document.getElementById('cert-method').textContent = cert.sanitizationMethod;
+    document.getElementById('cert-date').textContent = cert.completionDate;
+    document.getElementById('cert-value').textContent = formatInr(cert.valueEstimateInr);
+    document.getElementById('cert-trust').textContent = formatInr(cert.trustPremiumInr);
+    document.getElementById('cert-payload-hash').textContent = cert.payloadHash;
+    document.getElementById('cert-prev-hash').textContent = cert.previousHash;
+    document.getElementById('cert-block-hash').textContent = cert.blockHash;
+  }
+
+  function loadCertificateIntoVerifier(cert) {
+    if (!cert) return;
+    document.getElementById('ver-cert-id').value = cert.certificateId;
+    document.getElementById('ver-device-id').value = cert.deviceRecordId;
+    document.getElementById('ver-owner').value = cert.ownerName;
+    document.getElementById('ver-date').value = cert.completionDate;
+    document.getElementById('ver-model').value = cert.deviceModel;
+    document.getElementById('ver-condition').value = cert.deviceCondition;
+    document.getElementById('ver-provider').value = cert.providerName;
+    document.getElementById('ver-report').value = cert.reportReference;
+    document.getElementById('ver-method').value = cert.sanitizationMethod;
+    document.getElementById('ver-value').value = cert.valueEstimateInr;
+    document.getElementById('ver-trust').value = cert.trustPremiumInr;
+    runLiveVerification();
+  }
+
+  function readVerifierForm() {
+    return {
+      certificateId: document.getElementById('ver-cert-id').value.trim(),
+      deviceRecordId: document.getElementById('ver-device-id').value.trim(),
+      ownerName: document.getElementById('ver-owner').value.trim(),
+      completionDate: document.getElementById('ver-date').value.trim(),
+      deviceModel: document.getElementById('ver-model').value.trim(),
+      deviceCondition: document.getElementById('ver-condition').value.trim(),
+      providerName: document.getElementById('ver-provider').value.trim(),
+      reportReference: document.getElementById('ver-report').value.trim(),
+      sanitizationMethod: document.getElementById('ver-method').value.trim(),
+      valueEstimateInr: Number(document.getElementById('ver-value').value || 0),
+      trustPremiumInr: Number(document.getElementById('ver-trust').value || 0)
+    };
+  }
+
+  function renderVerificationResult(res) {
+    const banner = document.getElementById('verify-banner');
+    const icon = document.getElementById('verify-icon');
+    const title = document.getElementById('verify-status-title');
+    const desc = document.getElementById('verify-status-desc');
+    const changedWrap = document.getElementById('ver-changed-fields-wrap');
+    const changedList = document.getElementById('ver-changed-fields-list');
+
+    banner.className = 'verify-banner ' + (res.verified ? 'verify-ok' : 'verify-bad');
+    icon.textContent = res.verified ? '✓' : '✕';
+    title.textContent =
+      res.status === 'NOT_FOUND'
+        ? 'Certificate Not Found'
+        : res.verified
+          ? 'Verified — Hash Matches Ledger'
+          : 'Tampered — SHA-256 Hash Mismatch';
+    desc.textContent = res.message;
+
+    document.getElementById('ver-block-num').textContent =
+      res.blockIndex !== undefined ? `#${res.blockIndex}` : '#—';
+    document.getElementById('ver-expected-hash').textContent = res.expectedPayloadHash || '—';
+
+    if (res.expectedPayloadHash && res.recomputedPayloadHash) {
+      document.getElementById('ver-recomputed-hash').innerHTML = renderHighlightedHash(
+        res.expectedPayloadHash,
+        res.recomputedPayloadHash
+      );
+      document.getElementById('ver-diff-pct').textContent = res.verified
+        ? '0.0% bit change (exact match)'
+        : `${res.hashDiff.bitDiffPercent}% bits changed (${res.hashDiff.changedChars}/${res.hashDiff.totalChars} hex chars)`;
+    } else {
+      document.getElementById('ver-recomputed-hash').textContent = '—';
+      document.getElementById('ver-diff-pct').textContent = '—';
+    }
+
+    if (res.changedFields && res.changedFields.length > 0) {
+      changedWrap.classList.remove('hidden');
+      changedList.innerHTML = res.changedFields
+        .map(
+          (f) =>
+            `<li><code>${escHtml(f.field)}</code>: expected <strong>${escHtml(f.expected)}</strong>, got <strong>${escHtml(f.submitted)}</strong></li>`
+        )
+        .join('');
+    } else {
+      changedWrap.classList.add('hidden');
+      changedList.innerHTML = '';
+    }
+
+    if (res.canonicalPayloadSubmitted) {
+      try {
+        document.getElementById('ver-canonical-json').textContent = JSON.stringify(
+          JSON.parse(res.canonicalPayloadSubmitted),
+          null,
+          2
+        );
+      } catch {
+        document.getElementById('ver-canonical-json').textContent = res.canonicalPayloadSubmitted;
+      }
+    }
+  }
+
+  async function runLiveVerification(logToServer = false) {
+    const candidate = readVerifierForm();
+    if (!candidate.certificateId) return;
+
+    if (logToServer) {
+      const res = await apiVerifyCertificate(candidate);
+      renderVerificationResult(res);
+      renderLedgerAndTables();
+      return;
+    }
+
+    // Instant client-side preview matching the exact canonical SHA-256 algorithm
+    const anchored = state.certificates.find((c) => c.certificateId === candidate.certificateId);
+    if (!anchored) {
+      renderVerificationResult({
+        status: 'NOT_FOUND',
+        verified: false,
+        message: 'No certificate with this ID exists in the ledger.'
+      });
+      return;
+    }
+
+    const { canonicalPayload, payloadHash } = await computePayloadHash(candidate);
+    const verified = payloadHash === anchored.payloadHash;
+    const changedFields = [];
+    for (const k of [
+      'ownerName',
+      'deviceModel',
+      'deviceCondition',
+      'deviceRecordId',
+      'providerName',
+      'reportReference',
+      'sanitizationMethod',
+      'completionDate',
+      'valueEstimateInr',
+      'trustPremiumInr'
+    ]) {
+      if (String(anchored[k] ?? '') !== String(candidate[k] ?? '')) {
+        changedFields.push({ field: k, expected: String(anchored[k] ?? ''), submitted: String(candidate[k] ?? '') });
+      }
+    }
+    const hashDiff = computeHashDiff(anchored.payloadHash, payloadHash);
+    renderVerificationResult({
+      status: verified ? 'VERIFIED' : 'TAMPERED',
+      verified,
+      blockIndex: anchored.blockIndex,
+      expectedPayloadHash: anchored.payloadHash,
+      recomputedPayloadHash: payloadHash,
+      canonicalPayloadSubmitted: canonicalPayload,
+      changedFields,
+      hashDiff,
+      message: verified
+        ? 'Credentials match the SHA-256 digest anchored in the ledger.'
+        : 'TAMPER DETECTED: Editing any credential field changes the SHA-256 hash immediately.'
+    });
+  }
+
+  function renderLedgerAndTables() {
+    document.getElementById('stat-block-count').textContent = String(state.blocks.length);
+    document.getElementById('tab-count-blocks').textContent = String(state.blocks.length);
+    document.getElementById('tab-count-devices').textContent = String(state.devices.length);
+    document.getElementById('tab-count-audit').textContent = String(state.audit.length);
+
+    document.getElementById('ledger-chain-list').innerHTML = state.blocks
+      .slice()
+      .reverse()
+      .map(
+        (b) => `
+        <article class="block-card">
+          <div class="block-card-head">
+            <div class="block-title">
+              <span class="block-badge ${b.block_index === 0 ? 'genesis' : ''}">Block #${b.block_index}</span>
+              <strong class="mono">${escHtml(b.certificate_id)}</strong>
+            </div>
+            <span class="block-meta">${escHtml(b.timestamp.replace('T', ' ').slice(0, 19))} UTC</span>
+          </div>
+          <div class="block-hashes">
+            <div>
+              <span>Previous Hash</span>
+              <code title="${escHtml(b.previous_hash)}">${escHtml(b.previous_hash)}</code>
+            </div>
+            <div>
+              <span>Payload SHA-256</span>
+              <code title="${escHtml(b.payload_hash)}">${escHtml(b.payload_hash)}</code>
+            </div>
+            <div>
+              <span>Block Hash</span>
+              <code title="${escHtml(b.block_hash)}">${escHtml(b.block_hash)}</code>
+            </div>
+          </div>
+          <p class="block-note">${escHtml(b.note)}</p>
+        </article>`
+      )
+      .join('');
+
+    document.getElementById('devices-tbody').innerHTML = state.devices
+      .map(
+        (d) => `
+        <tr>
+          <td class="mono">${escHtml(d.id)}</td>
+          <td>${escHtml(d.owner_name)}</td>
+          <td>${escHtml(d.phone_model)}</td>
+          <td>${escHtml(d.device_condition)}</td>
+          <td class="mono">${formatInr(d.total_estimate_inr)}</td>
+          <td>${escHtml(d.provider_name)}</td>
+          <td><span class="pill ${d.status.includes('Certified') ? 'pill-ok' : 'pill-warn'}">${escHtml(d.status)}</span></td>
+        </tr>`
+      )
+      .join('');
+
+    document.getElementById('audit-tbody').innerHTML = state.audit
+      .map((a) => {
+        const cls =
+          a.result === 'TAMPERED' || a.result === 'BROKEN' || a.result === 'NOT_FOUND'
+            ? 'pill-bad'
+            : 'pill-ok';
+        return `
+          <tr>
+            <td class="mono">${escHtml(String(a.created_at).replace('T', ' ').slice(0, 19))}</td>
+            <td class="mono">${escHtml(a.event_type)}</td>
+            <td class="mono">${escHtml(a.certificate_id || '—')}</td>
+            <td><span class="pill ${cls}">${escHtml(a.result)}</span></td>
+            <td>${escHtml(a.details)}</td>
+          </tr>`;
+      })
+      .join('');
+  }
+
+  async function runChainAuditBanner(silent = false) {
+    const res = await apiVerifyChain();
+    const statEl = document.getElementById('stat-chain-status');
+    statEl.textContent = res.valid ? 'Verified ✓' : 'Broken ✕';
+    statEl.className = 'status-text ' + (res.valid ? 'ok' : 'bad');
+
+    if (!silent) {
+      const banner = document.getElementById('chain-audit-banner');
+      banner.classList.remove('hidden', 'ok', 'bad');
+      banner.classList.add(res.valid ? 'ok' : 'bad');
+      banner.textContent = res.valid
+        ? `✓ Entire hash chain verified: all ${res.blockCount} blocks from Genesis (#0) to #${res.blockCount - 1} link cleanly via SHA-256.`
+        : `✕ Chain integrity failure: ${res.issues.map((i) => `Block #${i.blockIndex}: ${i.reason}`).join(' | ')}`;
+      renderLedgerAndTables();
+    }
+  }
+
+  function wireEvents() {
+    // True Value Finder
+    document.getElementById('value-form').addEventListener('change', updateCalculator);
+
+    // Certificate picker
+    document.getElementById('cert-select').addEventListener('change', (e) => {
+      state.selectedCertId = e.target.value;
+      renderCertificatePreview();
+      loadCertificateIntoVerifier(getSelectedCertificate());
+    });
+
+    // Copy hash
+    document.getElementById('copy-payload-hash').addEventListener('click', async (e) => {
+      const hash = document.getElementById('cert-payload-hash').textContent;
+      try {
+        await navigator.clipboard.writeText(hash);
+        e.target.textContent = 'Copied';
+        setTimeout(() => {
+          e.target.textContent = 'Copy';
+        }, 1200);
+      } catch {
+        e.target.textContent = 'Error';
+      }
+    });
+
+    // Certificate actions
+    document.getElementById('send-to-verifier-btn').addEventListener('click', () => {
+      loadCertificateIntoVerifier(getSelectedCertificate());
+      document.getElementById('verifier').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('download-cert-btn').addEventListener('click', () => {
+      const cert = getSelectedCertificate();
+      if (!cert) return;
+      const blob = new Blob([JSON.stringify(cert, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cert.certificateId}-demo-certificate.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('print-cert-btn').addEventListener('click', () => window.print());
+
+    // Pre-fill issue form when picking an existing device record
+    document.getElementById('issue-device-select').addEventListener('change', (e) => {
+      const dev = state.devices.find((d) => d.id === e.target.value);
+      if (!dev) return;
+      document.getElementById('issue-owner').value = dev.owner_name;
+      document.getElementById('issue-contact').value = dev.owner_contact;
+      const matchModel = state.catalog.models.find((m) => m.name === dev.phone_model);
+      if (matchModel) document.getElementById('issue-model').value = matchModel.id;
+      document.getElementById('issue-condition').value = dev.device_condition;
+      document.getElementById('issue-provider').value = dev.provider_name;
+    });
+
+    // Issue certificate form
+    document.getElementById('issue-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('issue-feedback');
+      fb.classList.remove('error');
+      fb.textContent = 'Computing SHA-256 and anchoring…';
+
+      const modelId = document.getElementById('issue-model').value;
+      const modelName = state.catalog.models.find((m) => m.id === modelId)?.name || modelId;
+
+      try {
+        const cert = await apiIssueCertificate({
+          deviceRecordId: document.getElementById('issue-device-select').value || undefined,
+          ownerName: document.getElementById('issue-owner').value.trim(),
+          ownerContact: document.getElementById('issue-contact').value.trim(),
+          deviceModel: modelName,
+          deviceCondition: document.getElementById('issue-condition').value,
+          providerName: document.getElementById('issue-provider').value,
+          reportReference: document.getElementById('issue-report').value.trim(),
+          completionDate: document.getElementById('issue-date').value,
+          sanitizationMethod: document.getElementById('issue-method').value
+        });
+        state.selectedCertId = cert.certificateId;
+        renderCertificatePicker();
+        renderCertificatePreview();
+        loadCertificateIntoVerifier(cert);
+        renderLedgerAndTables();
+        await runChainAuditBanner(true);
+        fb.textContent = `Anchored ${cert.certificateId} on Block #${cert.blockIndex}.`;
+        e.target.reset();
+        document.getElementById('issue-date').value = '2026-12-22';
+      } catch (err) {
+        fb.classList.add('error');
+        fb.textContent = err.message || 'Could not issue certificate.';
+      }
+    });
+
+    // Verifier live input & submit
+    document.getElementById('verify-form').addEventListener('input', () => {
+      runLiveVerification(false);
+    });
+
+    document.getElementById('verify-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await runLiveVerification(true);
+    });
+
+    // One-click tamper demo matching the user's Dec 20 -> Dec 21 scenario
+    document.getElementById('tamper-date-btn').addEventListener('click', async () => {
+      const dec20Cert =
+        state.certificates.find((c) => c.completionDate === '2026-12-20') ||
+        getSelectedCertificate();
+      if (!dec20Cert) return;
+      state.selectedCertId = dec20Cert.certificateId;
+      renderCertificatePicker();
+      renderCertificatePreview();
+      loadCertificateIntoVerifier(dec20Cert);
+
+      const dateInput = document.getElementById('ver-date');
+      dateInput.value = dec20Cert.completionDate === '2026-12-20' ? '2026-12-21' : '2026-12-22';
+      await runLiveVerification(true);
+    });
+
+    document.getElementById('reset-verifier-btn').addEventListener('click', () => {
+      loadCertificateIntoVerifier(getSelectedCertificate());
+    });
+
+    // Chain audit button
+    document.getElementById('verify-chain-btn').addEventListener('click', () => {
+      runChainAuditBanner(false);
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === `panel-${target}`);
+        });
+      });
+    });
+
+    // Pickup modal
+    const modal = document.getElementById('pickup-modal');
+    const openModal = () => {
+      const val = updateCalculator();
+      document.getElementById('modal-device-label').textContent = `${val.modelName} · ${val.condition}`;
+      document.getElementById('modal-estimate-label').textContent = formatInr(val.totalEstimatedInr);
+      document.getElementById('pickup-feedback').textContent = '';
+      modal.showModal();
+    };
+    document.getElementById('open-pickup-btn').addEventListener('click', openModal);
+    document.getElementById('calc-pickup-btn').addEventListener('click', openModal);
+    document.getElementById('close-pickup-btn').addEventListener('click', () => modal.close());
+    document.getElementById('cancel-pickup-btn').addEventListener('click', () => modal.close());
+
+    document.getElementById('pickup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = updateCalculator();
+      const fb = document.getElementById('pickup-feedback');
+      fb.classList.remove('error');
+      try {
+        const dev = await apiCreatePickup({
+          ownerName: document.getElementById('pickup-owner').value.trim(),
+          ownerContact: document.getElementById('pickup-contact').value.trim(),
+          pickupCity: document.getElementById('pickup-city').value.trim(),
+          providerName: document.getElementById('pickup-provider').value,
+          phoneModel: val.modelId,
+          condition: val.condition,
+          dataStillInside: val.dataStillInside ? 'Yes' : 'No'
+        });
+        renderCertificatePicker();
+        renderLedgerAndTables();
+        document.getElementById('issue-device-select').value = dev.id;
+        document.getElementById('issue-owner').value = dev.owner_name;
+        document.getElementById('issue-contact').value = dev.owner_contact;
+        document.getElementById('issue-condition').value = dev.device_condition;
+        document.getElementById('issue-provider').value = dev.provider_name;
+        fb.textContent = `Demo pickup ${dev.id} saved! Close modal to issue its SHA-256 certificate.`;
+        setTimeout(() => {
+          modal.close();
+          document.getElementById('certificate').scrollIntoView({ behavior: 'smooth' });
+        }, 700);
+      } catch (err) {
+        fb.classList.add('error');
+        fb.textContent = err.message || 'Could not save pickup.';
+      }
+    });
+  }
+
+  async function init() {
+    await loadInitialState();
+    populateSelects();
+    updateCalculator();
+    renderCertificatePicker();
+    renderCertificatePreview();
+    loadCertificateIntoVerifier(getSelectedCertificate());
+    renderLedgerAndTables();
+    await runChainAuditBanner(true);
+    wireEvents();
+  }
+
+  init();
+})();
+
+</script>
+</body>
+</html>
