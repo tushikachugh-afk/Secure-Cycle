@@ -194,16 +194,44 @@ function createDeviceRecord(db, input) {
 
 function updateDeviceStatus(db, deviceId, status) {
   const normalized = String(status || '').trim();
+
   if (!VALID_DEVICE_STATUSES.includes(normalized)) {
     throw new Error(`Invalid status. Use one of: ${VALID_DEVICE_STATUSES.join(', ')}`);
   }
-  const existing = db.prepare(`SELECT * FROM device_records WHERE id = ?`).get(deviceId);
+
+  const existing = db.prepare(
+    `SELECT * FROM device_records WHERE id = ?`
+  ).get(deviceId);
+
   if (!existing) {
     throw new Error(`Device record ${deviceId} not found.`);
   }
-  db.prepare(`UPDATE device_records SET status = ? WHERE id = ?`).run(normalized, deviceId);
-  logAudit(db, 'STATUS_UPDATED', null, 'OK', `${deviceId} status changed: ${existing.status} → ${normalized}.`);
-  return db.prepare(`SELECT * FROM device_records WHERE id = ?`).get(deviceId);
+
+  if (normalized === 'Wiped' || normalized === 'Certified') {
+    throw new Error(
+      'Wiped and Certified statuses can only be assigned through the verified sanitization report and certificate workflow.'
+    );
+  }
+
+  if (existing.status === 'Certified') {
+    throw new Error('A certified device cannot be moved to another status.');
+  }
+
+  db.prepare(
+    `UPDATE device_records SET status = ? WHERE id = ?`
+  ).run(normalized, deviceId);
+
+  logAudit(
+    db,
+    'STATUS_UPDATED',
+    null,
+    'OK',
+    `${deviceId} status changed: ${existing.status} → ${normalized}.`
+  );
+
+  return db.prepare(
+    `SELECT * FROM device_records WHERE id = ?`
+  ).get(deviceId);
 }
 
 function listDevices(db) {

@@ -48,6 +48,16 @@ const tmpDbPath = path.join(os.tmpdir(), `securecycle-test-${Date.now()}.db`);
     const updated = updateDeviceStatus(db, booking.id, 'Picked Up');
     assert.equal(updated.status, 'Picked Up');
     assert.equal(getDashboardStats(db).pending, 3);
+    // Manual Wiped and Certified status changes must be rejected.
+assert.throws(
+  () => updateDeviceStatus(db, booking.id, 'Wiped'),
+  /verified sanitization report and certificate workflow/
+);
+
+assert.throws(
+  () => updateDeviceStatus(db, booking.id, 'Certified'),
+  /verified sanitization report and certificate workflow/
+);
 
     // 3. Submit 3rd-party wipe report -> Auto SHA-256 + Solana anchor + Certified
     const reportRes = await submitThirdPartyReport(db, {
