@@ -1,0 +1,723 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureCycle | True Value Finder</title>
+
+<style>
+:root {
+  --navy: #092238;
+  --navy2: #123b50;
+  --teal: #36d6ca;
+  --light: #f3f8f8;
+  --text: #183344;
+  --muted: #71838d;
+  --white: #ffffff;
+  --border: #dce8e9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, Arial, sans-serif;
+  color: var(--text);
+  background: var(--light);
+}
+
+header {
+  background: var(--navy);
+  color: white;
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+.logo span { color: var(--teal); }
+
+nav {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #d7e6e9;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.hero {
+  background: linear-gradient(125deg, var(--navy), var(--navy2));
+  color: white;
+  padding: 75px 8% 85px;
+  display: grid;
+  grid-template-columns: 1.3fr .7fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.eyebrow {
+  color: var(--teal);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.08;
+  margin: 18px 0;
+  max-width: 680px;
+}
+
+.hero p {
+  color: #c8d9df;
+  line-height: 1.7;
+  max-width: 570px;
+}
+
+.hero-card {
+  background: white;
+  color: var(--text);
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 15px 45px #0003;
+}
+
+.hero-card small { color: var(--muted); }
+
+.hero-price {
+  font-size: 38px;
+  font-weight: 800;
+  color: #087f79;
+  margin: 10px 0;
+}
+
+.hero-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+main {
+  max-width: 1120px;
+  margin: -35px auto 0;
+  padding: 0 22px 60px;
+  position: relative;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 8px 30px #163c5010;
+  margin-bottom: 28px;
+}
+
+.section-heading {
+  margin: 0 0 8px;
+  font-size: 27px;
+  color: var(--navy);
+}
+
+.subheading {
+  color: var(--muted);
+  margin: 0 0 26px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.field { margin-bottom: 20px; }
+
+label, .field-title {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+input, select {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: #fbfdfd;
+  border-radius: 9px;
+  padding: 13px;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #27bcb3;
+  box-shadow: 0 0 0 3px #36d6ca22;
+}
+
+.choices {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.choice {
+  border: 1px solid var(--border);
+  padding: 11px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+  cursor: pointer;
+  background: #fbfdfd;
+}
+
+.choice input {
+  width: auto;
+  margin: 0 6px 0 0;
+  accent-color: #078d86;
+}
+
+.btn {
+  border: 0;
+  background: var(--teal);
+  color: var(--navy);
+  font-weight: 800;
+  padding: 14px 22px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn:hover { filter: brightness(.96); }
+
+.btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.result {
+  background: #edf9f7;
+  border: 1px solid #ccece6;
+  border-radius: 14px;
+  padding: 23px;
+  margin-top: 25px;
+}
+
+.result-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.result-total {
+  color: #087f79;
+  font-size: 35px;
+  font-weight: 800;
+  margin: 8px 0;
+}
+
+.breakdown {
+  display: flex;
+  gap: 35px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+  border-top: 1px solid #cce5df;
+  padding-top: 15px;
+}
+
+.breakdown small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.breakdown strong { font-size: 17px; }
+
+.notice {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+
+.status-message {
+  font-size: 13px;
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+.error { color: #b42318; }
+.success { color: #087f43; }
+
+.booking {
+  margin-top: 25px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.booking h3 {
+  color: var(--navy);
+  margin-top: 0;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.step {
+  padding: 22px;
+  background: #f5f9fa;
+  border-radius: 13px;
+}
+
+.step-number {
+  color: #078d86;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.step h3 { font-size: 16px; }
+
+.step p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.certificate {
+  background: var(--navy);
+  color: white;
+  padding: 30px;
+  border-radius: 15px;
+}
+
+.certificate p {
+  color: #c8d9df;
+  line-height: 1.7;
+}
+
+.certificate strong { color: var(--teal); }
+
+footer {
+  background: var(--navy);
+  color: #c8d9df;
+  padding: 28px 7%;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media(max-width: 760px) {
+  header { align-items: flex-start; flex-direction: column; }
+  .hero { grid-template-columns: 1fr; padding: 55px 7% 70px; }
+  .form-grid { grid-template-columns: 1fr; gap: 0; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .panel { padding: 23px; }
+}
+
+@media(max-width: 460px) {
+  .steps { grid-template-columns: 1fr; }
+  nav { gap: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Secure<span>Cycle</span></div>
+  <nav>
+    <a href="#finder">Value Finder</a>
+    <a href="#journey">How It Works</a>
+    <a href="#certificate">Verification</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">Responsible e-waste management</div>
+    <h1>Don't Sell Blind. Know Your True Value.</h1>
+    <p>
+      Discover the estimated value of your device, arrange a pickup,
+      and follow its journey through a transparent recycling process.
+    </p>
+    <a href="#finder"><button class="btn">Find My Device Value</button></a>
+  </div>
+
+  <div class="hero-card">
+    <small>Live backend valuation</small>
+    <div class="hero-price" id="heroPrice">₹25,000</div>
+    <strong id="heroModel">Example: Apple iPhone 14</strong>
+    <p>Illustrative estimate from the SecureCycle backend.</p>
+  </div>
+</section>
+
+<main>
+
+<section class="panel" id="finder">
+  <h2 class="section-heading">True Value Finder</h2>
+  <p class="subheading">
+    Select your device details to calculate an estimated value using
+    SecureCycle's backend valuation system.
+  </p>
+
+  <div class="form-grid">
+    <div>
+      <div class="field">
+        <label for="model">Device model</label>
+        <select id="model">
+          <option value="">Loading device models...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="field-title">Device condition</span>
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" name="condition" value="Working" checked>
+            Working
+          </label>
+          <label class="choice">
+            <input type="radio" name="condition" value="Cracked">
+            Cracked
+          </label>
+          <label class="choice">
+            <input type="radio" name="condition" value="Dead">
+            Dead
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="field">
+        <span class="field-title">Is personal data still inside?</span>
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" name="data" value="Yes">
+            Yes
+          </label>
+          <label class="choice">
+            <input type="radio" name="data" value="No" checked>
+            No
+          </label>
+        </div>
+      </div>
+
+      <button class="btn" id="calculate" type="button">
+        Calculate My Value
+      </button>
+      <div class="status-message" id="estimateStatus" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <div class="result-top">
+      <div>
+        <small>Estimated device value</small>
+        <div class="result-total" id="total">₹25,000</div>
+      </div>
+      <strong id="resultModel">Apple iPhone 14</strong>
+    </div>
+
+    <div class="breakdown">
+      <div>
+        <small>Parts value</small>
+        <strong id="parts">₹22,400</strong>
+      </div>
+      <div>
+        <small>Trust premium</small>
+        <strong id="premium">₹2,600</strong>
+      </div>
+    </div>
+
+    <p class="notice" id="disclaimer">
+      Illustrative sample values only. Not live market quotes or guaranteed offers.
+    </p>
+  </div>
+
+  <div class="booking">
+    <h3>Arrange a Device Pickup</h3>
+    <p class="subheading">
+      Enter your details to create a pickup request in the backend.
+    </p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="ownerName">Your name</label>
+        <input id="ownerName" type="text" placeholder="Enter your name">
+      </div>
+
+      <div class="field">
+        <label for="ownerContact">Phone number or email</label>
+        <input id="ownerContact" type="text" placeholder="Enter contact details">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="pickupCity">Pickup city (optional)</label>
+      <input id="pickupCity" type="text" placeholder="Enter your city">
+    </div>
+
+    <button class="btn" id="pickup" type="button">Book Pickup</button>
+    <div class="status-message" id="pickupStatus" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="panel" id="journey">
+  <h2 class="section-heading">Your Device's Journey</h2>
+  <p class="subheading">
+    A structured process designed to make device recycling more transparent.
+  </p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-number">STEP 01</div>
+      <h3>Value Discovery</h3>
+      <p>Get an estimated value based on model, condition and data status.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-number">STEP 02</div>
+      <h3>Pickup Request</h3>
+      <p>Register your device and create a pickup record.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-number">STEP 03</div>
+      <h3>Sanitization Evidence</h3>
+      <p>Record third-party sanitization reports and their stated methods.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-number">STEP 04</div>
+      <h3>Verification</h3>
+      <p>Verify certificate records and check the integrity of the audit ledger.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="certificate">
+  <h2 class="section-heading">Transparent Verification</h2>
+  <div class="certificate">
+    <div class="eyebrow">SecureCycle verification layer</div>
+    <h2>Evidence. Integrity. Accountability.</h2>
+    <p>
+      SecureCycle records sanitization reports, generates SHA-256
+      hashes, and maintains a hash-linked audit ledger. The prototype
+      also demonstrates Solana Devnet anchoring in simulated mode.
+    </p>
+    <p><strong>Important:</strong> A recorded report or certificate does not
+      independently prove that a device's data was physically erased.
+      Actual sanitization depends on the provider and its process.
+    </p>
+    <p><strong>Prototype status:</strong> Demonstration environment;
+      Solana anchoring may be simulated rather than a live transaction.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  SecureCycle — Building trust in the circular electronics economy.
+  <br><br>
+  Hackathon prototype · Illustrative valuations · Demo environment
+</footer>
+
+<script>
+const money = value =>
+  '₹' + Math.round(Number(value) || 0).toLocaleString('en-IN');
+
+let selectedModel = null;
+let latestEstimate = null;
+
+const modelSelect = document.getElementById('model');
+const calculateButton = document.getElementById('calculate');
+const pickupButton = document.getElementById('pickup');
+
+function getCondition() {
+  return document.querySelector('[name="condition"]:checked').value;
+}
+
+function getDataStatus() {
+  return document.querySelector('[name="data"]:checked').value;
+}
+
+function showMessage(elementId, message, type = '') {
+  const element = document.getElementById(elementId);
+  element.textContent = message;
+  element.className = 'status-message ' + type;
+}
+
+async function loadCatalog() {
+  try {
+    const response = await fetch('/api/catalog');
+    if (!response.ok) throw new Error('Could not load device catalog.');
+
+    const catalog = await response.json();
+
+    modelSelect.innerHTML = '';
+
+    catalog.models.forEach(model => {
+      const option = document.createElement('option');
+      option.value = model.id;
+      option.textContent = model.name;
+      modelSelect.appendChild(option);
+    });
+
+    await calculateEstimate();
+  } catch (error) {
+    modelSelect.innerHTML = '<option value="">Catalog unavailable</option>';
+    showMessage('estimateStatus', error.message, 'error');
+  }
+}
+
+async function calculateEstimate() {
+  const model = modelSelect.value;
+
+  if (!model) return;
+
+  calculateButton.disabled = true;
+  showMessage('estimateStatus', 'Calculating estimate...');
+
+  const condition = getCondition();
+  const dataInside = getDataStatus();
+
+  try {
+    const params = new URLSearchParams({
+      model,
+      condition,
+      dataInside
+    });
+
+    const response = await fetch('/api/estimate?' + params.toString());
+
+    if (!response.ok) throw new Error('Valuation request failed.');
+
+    const estimate = await response.json();
+    latestEstimate = estimate;
+
+    document.getElementById('total').textContent =
+      money(estimate.totalEstimatedInr);
+
+    document.getElementById('parts').textContent =
+      money(estimate.partsValueInr);
+
+    document.getElementById('premium').textContent =
+      money(estimate.trustPremiumInr);
+
+    document.getElementById('resultModel').textContent =
+      estimate.modelName;
+
+    document.getElementById('disclaimer').textContent =
+      estimate.disclaimer;
+
+    document.getElementById('heroPrice').textContent =
+      money(estimate.totalEstimatedInr);
+
+    document.getElementById('heroModel').textContent =
+      'Example: ' + estimate.modelName;
+
+    showMessage('estimateStatus', 'Estimate updated successfully.', 'success');
+  } catch (error) {
+    latestEstimate = null;
+    showMessage('estimateStatus', error.message, 'error');
+  } finally {
+    calculateButton.disabled = false;
+  }
+}
+
+async function bookPickup() {
+  const ownerName = document.getElementById('ownerName').value.trim();
+  const ownerContact = document.getElementById('ownerContact').value.trim();
+  const pickupCity = document.getElementById('pickupCity').value.trim();
+
+  if (!ownerName || !ownerContact) {
+    showMessage(
+      'pickupStatus',
+      'Please enter your name and phone number or email.',
+      'error'
+    );
+    return;
+  }
+
+  if (!modelSelect.value) {
+    showMessage('pickupStatus', 'Please select a device model.', 'error');
+    return;
+  }
+
+  pickupButton.disabled = true;
+  showMessage('pickupStatus', 'Creating your pickup request...');
+
+  const requestBody = {
+    phoneModel: modelSelect.value,
+    condition: getCondition(),
+    dataStillInside: getDataStatus(),
+    ownerName,
+    ownerContact,
+    pickupCity
+  };
+
+  try {
+    const response = await fetch('/api/pickups', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(requestBody)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Could not create pickup request.');
+    }
+
+    const device = result.device || {};
+    const recordId =
+      device.id || device.deviceRecordId || device.recordId || 'Created';
+
+    const status = device.status || 'Pickup Scheduled';
+
+    showMessage(
+      'pickupStatus',
+      'Pickup request created successfully. Record: ' +
+      recordId + ' | Status: ' + status,
+      'success'
+    );
+  } catch (error) {
+    showMessage('pickupStatus', error.message, 'error');
+  } finally {
+    pickupButton.disabled = false;
+  }
+}
+
+calculateButton.addEventListener('click', calculateEstimate);
+pickupButton.addEventListener('click', bookPickup);
+
+document.querySelectorAll('input[name="condition"], input[name="data"]')
+  .forEach(input => input.addEventListener('change', calculateEstimate));
+
+modelSelect.addEventListener('change', calculateEstimate);
+
+loadCatalog();
+</script>
+
+</body>
+</html>

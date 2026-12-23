@@ -1,3 +1,4 @@
+
 'use strict';
 
 const http = require('node:http');
@@ -30,6 +31,7 @@ const PORT = Number(process.env.PORT || 3456);
 const HOST = process.env.HOST || '127.0.0.1';
 const DB_PATH = process.env.SECURECYCLE_DB || path.join(__dirname, 'data', 'securecycle.db');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const FRONTEND_DIR = path.join(__dirname, 'frontend');
 
 const db = initDatabase(DB_PATH);
 
@@ -82,13 +84,27 @@ function readJsonBody(req) {
 }
 
 function serveStatic(res, pathname) {
+  let baseDir = PUBLIC_DIR;
   let targetRel = pathname;
-  if (pathname === '/') targetRel = '/index.html';
-  else if (pathname === '/ledger' || pathname === '/secureledger') targetRel = '/ledger.html';
-  else if (pathname === '/verify') targetRel = '/verify.html';
 
-  const resolved = path.normalize(path.join(PUBLIC_DIR, targetRel));
-  if (!resolved.startsWith(PUBLIC_DIR)) {
+  if (pathname === '/frontend' || pathname === '/frontend/') {
+    baseDir = FRONTEND_DIR;
+    targetRel = '/index.html';
+  } else if (pathname.startsWith('/frontend/')) {
+    baseDir = FRONTEND_DIR;
+    targetRel = pathname.slice('/frontend'.length);
+  } else if (pathname === '/') {
+    targetRel = '/index.html';
+  } else if (pathname === '/ledger' || pathname === '/secureledger') {
+    targetRel = '/ledger.html';
+  } else if (pathname === '/verify') {
+    targetRel = '/verify.html';
+  }
+
+  const root = path.resolve(baseDir);
+  const resolved = path.resolve(root, `.${targetRel}`);
+
+  if (resolved !== root && !resolved.startsWith(root + path.sep)) {
     sendJson(res, 403, { error: 'Forbidden' });
     return;
   }
@@ -102,6 +118,7 @@ function serveStatic(res, pathname) {
       }
       return;
     }
+
     const ext = path.extname(resolved).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
@@ -255,7 +272,7 @@ if (require.main === module) {
   server.listen(PORT, HOST, () => {
     const sol = getSolanaConfigSummary();
     console.log(`SecureCycle server listening at http://${HOST}:${PORT}`);
-    console.log(`Public pages: /  |  /ledger (SecureLedger)  |  /verify (Tamper Check)`);
+    console.log(`Public pages: / | /ledger | /verify | /frontend`);
     console.log(`SQLite ledger database: ${DB_PATH}`);
     console.log(`Solana anchoring mode: ${sol.modeLabel}`);
   });
