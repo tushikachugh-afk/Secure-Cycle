@@ -1,0 +1,674 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecureCycle | True Value Finder</title>
+
+<style>
+:root {
+    --navy:#092238;
+    --teal:#36d6ca;
+    --blue:#6ab5ff;
+    --ink:#142b3b;
+    --muted:#617487;
+    --bg:#f3f7fa;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    font:16px/1.55 system-ui,Segoe UI,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+}
+
+header {
+    background:var(--navy);
+    color:white;
+    padding:17px max(5vw,20px);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.logo { font-weight:900; font-size:1.25rem; }
+
+nav a {
+    color:#d9e8f0;
+    text-decoration:none;
+    margin-left:22px;
+}
+
+.hero {
+    background:
+        radial-gradient(circle at 80% 15%,#1c6470,transparent 35%),
+        linear-gradient(120deg,#071b2c,#10445a);
+    color:white;
+    padding:75px max(5vw,20px);
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:35px;
+    align-items:center;
+}
+
+h1 {
+    font-size:clamp(2.5rem,6vw,4.5rem);
+    line-height:1.03;
+    letter-spacing:-.05em;
+    margin:12px 0;
+}
+
+.accent { color:var(--teal); }
+
+.hero p { color:#c9dbe5; max-width:600px; }
+
+.btn {
+    border:0;
+    border-radius:10px;
+    background:var(--teal);
+    color:#092238;
+    font-weight:800;
+    padding:13px 18px;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-block;
+}
+
+.btn:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.hero-card,.panel,.step,.certificate {
+    background:white;
+    border:1px solid #dce6ed;
+    border-radius:18px;
+    padding:24px;
+    box-shadow:0 14px 40px #071b2c12;
+}
+
+.hero-card {
+    background:#ffffff10;
+    color:white;
+    border-color:#ffffff35;
+}
+
+.hero-card strong { font-size:2.8rem; }
+.hero-card p { font-size:.85rem; }
+
+main section { padding:65px max(5vw,20px); }
+
+h2 {
+    font-size:clamp(2rem,4vw,3rem);
+    line-height:1.1;
+    letter-spacing:-.04em;
+    margin:8px 0 12px;
+}
+
+.muted { color:var(--muted); }
+
+.eyebrow {
+    color:#078c8a;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-size:.76rem;
+    font-weight:900;
+}
+
+.calc {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+    align-items:start;
+}
+
+.field { margin:18px 0; }
+
+.field label {
+    display:block;
+    font-weight:750;
+    margin-bottom:8px;
+}
+
+.field input[type="text"] {
+    width:100%;
+    padding:13px;
+    border:1px solid #cbd8e2;
+    border-radius:9px;
+    font:inherit;
+    background:white;
+    color:var(--ink);
+}
+
+.field input[type="text"]:focus {
+    outline:2px solid var(--teal);
+    border-color:#078c8a;
+}
+
+.options {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.options label {
+    border:1px solid #cbd8e2;
+    border-radius:9px;
+    padding:10px 15px;
+    cursor:pointer;
+}
+
+.options input { accent-color:#078c8a; }
+
+.result {
+    background:var(--navy);
+    color:white;
+}
+
+.result .muted { color:#bed0dc; }
+
+.price {
+    font-size:3.6rem;
+    font-weight:950;
+    letter-spacing:-.06em;
+}
+
+.line {
+    display:flex;
+    justify-content:space-between;
+    border-top:1px solid #ffffff2b;
+    padding:13px 0;
+}
+
+.line.total {
+    font-weight:900;
+    color:var(--teal);
+    font-size:1.1rem;
+}
+
+.steps {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+}
+
+.step b {
+    display:grid;
+    place-items:center;
+    background:#e3f8f6;
+    color:#087d79;
+    width:34px;
+    height:34px;
+    border-radius:9px;
+}
+
+.cert-area { background:#e8f1f6; }
+
+.certificate {
+    max-width:720px;
+    margin:25px auto 0;
+}
+
+.cert-title { text-align:center; }
+
+.cert-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-top:22px;
+}
+
+.cert-grid div {
+    border-top:1px solid #dce6ed;
+    padding-top:9px;
+}
+
+.cert-grid small {
+    display:block;
+    color:var(--muted);
+}
+
+.warning {
+    background:#fff5df;
+    color:#765316;
+    border:1px solid #f0d89d;
+    padding:12px;
+    border-radius:9px;
+    font-size:.85rem;
+    margin-top:20px;
+}
+
+.security {
+    background:#071b2c;
+    color:white;
+}
+
+.security p { color:#bed0dc; }
+.security a { color:var(--teal); }
+
+footer {
+    background:#061522;
+    color:#b8cbd6;
+    padding:26px max(5vw,20px);
+    font-size:.85rem;
+}
+
+#reason {
+    min-height:45px;
+}
+
+@media(max-width:760px) {
+    .hero,.calc { grid-template-columns:1fr; }
+    .steps { grid-template-columns:1fr 1fr; }
+    nav { display:none; }
+}
+
+@media(max-width:450px) {
+    .steps,.cert-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">◈ SecureCycle</div>
+    <nav>
+        <a href="#finder">Value Finder</a>
+        <a href="#journey">How it works</a>
+        <a href="#certificate">Certificate</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div>
+        <div class="eyebrow accent">A smarter second life for devices</div>
+        <h1>Don't Sell Blind.<br>
+        <span class="accent">Know Your True Value</span> in 10 Seconds.</h1>
+        <p>Understand what your old phone may be worth, protect the data left inside it, and keep a clear record of its journey from handover to reuse or recycling.</p>
+        <a class="btn" href="#finder">Find my phone's value →</a>
+    </div>
+
+    <div class="hero-card">
+        <div class="eyebrow accent">Example estimate</div>
+        <strong>₹850</strong>
+        <p>₹550 parts value + ₹300 potential trust premium</p>
+        <p>Illustrative example only. Actual offers depend on inspection and provider.</p>
+    </div>
+</section>
+
+<main>
+
+<section id="finder">
+    <div class="eyebrow">True Value Finder</div>
+    <h2>We increase your phone's value.</h2>
+    <p class="muted">Enter your device details to see an illustrative estimate.</p>
+
+    <div class="calc">
+
+        <div class="panel">
+
+            <div class="field">
+                <label for="company">1. Phone company</label>
+                <input
+                    type="text"
+                    id="company"
+                    placeholder="e.g. Apple, Samsung, Google"
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="field">
+                <label for="model">2. Phone model</label>
+                <input
+                    type="text"
+                    id="model"
+                    placeholder="e.g. iPhone 14, Galaxy S24"
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="field">
+                <label>3. Condition</label>
+                <div class="options">
+                    <label>
+                        <input type="radio" name="condition" value="Working" checked>
+                        Working
+                    </label>
+                    <label>
+                        <input type="radio" name="condition" value="Cracked">
+                        Cracked
+                    </label>
+                    <label>
+                        <input type="radio" name="condition" value="Dead">
+                        Dead
+                    </label>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>4. Is data still inside?</label>
+                <div class="options">
+                    <label>
+                        <input type="radio" name="data" value="yes" checked>
+                        Yes
+                    </label>
+                    <label>
+                        <input type="radio" name="data" value="no">
+                        No
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn" id="calculate">
+                Calculate my value ↗
+            </button>
+
+            <p class="muted" style="font-size:.8rem">
+                Illustrative sample values only, not live market prices or guaranteed offers.
+            </p>
+        </div>
+
+        <div class="panel result" aria-live="polite">
+            <div class="eyebrow accent">Your estimated value</div>
+
+            <div class="price" id="total">₹—</div>
+
+            <div class="line">
+                <span>1. Parts Value</span>
+                <b id="parts">₹—</b>
+            </div>
+
+            <div class="line">
+                <span>2. Trust Premium</span>
+                <b id="premium">+ ₹—</b>
+            </div>
+
+            <div class="line total">
+                <span>3. Total You Get</span>
+                <b id="total2">₹—</b>
+            </div>
+
+            <p class="muted" id="reason">
+                Enter your phone details and calculate its estimated value.
+            </p>
+
+            <button class="btn" id="pickup">
+                Book Pickup
+            </button>
+
+            <p class="muted" style="font-size:.75rem">
+                A premium is not guaranteed; final offers depend on the buyer and inspection.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<section id="journey">
+    <div class="eyebrow">One device's journey</div>
+    <h2>From handover to proof.</h2>
+
+    <div class="steps">
+        <div class="step">
+            <b>01</b>
+            <h3>Discover & register</h3>
+            <p class="muted">Learn safe disposal and register your device.</p>
+        </div>
+
+        <div class="step">
+            <b>02</b>
+            <h3>Choose a provider</h3>
+            <p class="muted">Find documented recyclers, refurbishers or ITAD providers.</p>
+        </div>
+
+        <div class="step">
+            <b>03</b>
+            <h3>Handover & sanitize</h3>
+            <p class="muted">Record collection and provider-submitted sanitization evidence.</p>
+        </div>
+
+        <div class="step">
+            <b>04</b>
+            <h3>Verify & close</h3>
+            <p class="muted">Record the final outcome: reuse, refurbishment or recycling.</p>
+        </div>
+    </div>
+</section>
+
+<section class="cert-area" id="certificate">
+    <div class="eyebrow">Digital proof that stays</div>
+    <h2>A clear record of who handled your data.</h2>
+    <p class="muted">A qualified provider performs sanitization and supplies the report. SecureCycle can record and display the submitted details.</p>
+
+    <div class="certificate">
+        <div class="cert-title">
+            <div class="eyebrow">SecureCycle • Digital proof</div>
+            <h2>Data Sanitization Certificate</h2>
+            <b style="color:#078c7a">DEMO — NOT A VALID CERTIFICATE</b>
+        </div>
+
+        <div class="cert-grid">
+            <div>
+                <small>Provider / Issuer</small>
+                <b>Qualified provider name</b>
+            </div>
+            <div>
+                <small>Certificate ID</small>
+                <b>SC-DEMO-0001</b>
+            </div>
+            <div>
+                <small>Report reference</small>
+                <b>RPT-DEMO-2026</b>
+            </div>
+            <div>
+                <small>Sanitization method</small>
+                <b>Provider-reported method</b>
+            </div>
+            <div>
+                <small>Date completed</small>
+                <b>To be confirmed</b>
+            </div>
+            <div>
+                <small>Device record</small>
+                <b>SecureCycle device ID</b>
+            </div>
+        </div>
+
+        <div class="warning">
+            This preview does not prove that a device has been wiped. A real certificate must be issued by the responsible provider after the work is completed.
+        </div>
+    </div>
+</section>
+
+<section class="security">
+    <div class="eyebrow">Security & transparency</div>
+    <h2>Trust should be backed by evidence.</h2>
+    <p>CyScan can be used to assess the security of the public SecureCycle website. A website scan does not erase phone data and does not issue a sanitization certificate.</p>
+    <p>
+        <a href="https://www.cyscan.io/" target="_blank" rel="noopener noreferrer">
+            Open CyScan.io ↗
+        </a>
+    </p>
+    <p>Actual device sanitization must be performed by an appropriate qualified provider using a suitable method for the device and storage type.</p>
+</section>
+
+</main>
+
+<footer>
+    <b>SecureCycle</b> — Digital e-waste privacy and tracking platform · Prototype
+</footer>
+
+<script>
+
+const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+let phoneCatalog = [];
+
+// Normalize text to make matching independent of capitalization and spaces.
+function normalize(value) {
+    return String(value || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+}
+
+// Load supported phone models from the backend.
+async function loadCatalog() {
+    const response = await fetch('/api/catalog');
+
+    if (!response.ok) {
+        throw new Error('Could not load the phone catalog.');
+    }
+
+    const catalog = await response.json();
+
+    if (!Array.isArray(catalog.models)) {
+        throw new Error('The backend returned an invalid phone catalog.');
+    }
+
+    phoneCatalog = catalog.models;
+}
+
+// Match the entered company and model with the backend catalog.
+function findPhoneModel(companyInput, modelInput) {
+    const company = normalize(companyInput);
+    const model = normalize(modelInput);
+
+    if (!company || !model) {
+        return null;
+    }
+
+    return phoneCatalog.find(phone => {
+        const brand = normalize(phone.brand);
+        const fullName = normalize(phone.name);
+
+        // Remove the brand prefix from the complete model name.
+        const shortName = fullName.startsWith(brand)
+            ? fullName.slice(brand.length)
+            : fullName;
+
+        const id = normalize(phone.id);
+
+        const companyMatches = company === brand;
+        const modelMatches =
+            model === shortName ||
+            model === fullName ||
+            model === id;
+
+        return companyMatches && modelMatches;
+    });
+}
+
+// Calculate the device value using the backend API.
+async function calc() {
+    const company = document.querySelector('#company').value.trim();
+    const model = document.querySelector('#model').value.trim();
+
+    const condition = document.querySelector(
+        '[name=condition]:checked'
+    ).value;
+
+    const dataInside = document.querySelector(
+        '[name=data]:checked'
+    ).value;
+
+    const reason = document.querySelector('#reason');
+    const calculateButton = document.querySelector('#calculate');
+
+    if (!company || !model) {
+        reason.textContent = 'Please enter both your phone company and model.';
+        return;
+    }
+
+    calculateButton.disabled = true;
+    calculateButton.textContent = 'Calculating...';
+
+    try {
+        if (phoneCatalog.length === 0) {
+            await loadCatalog();
+        }
+
+        const selectedPhone = findPhoneModel(company, model);
+
+        if (!selectedPhone) {
+            throw new Error(
+                'This phone is not currently supported. Please check the company and model spelling or choose a model supported by SecureCycle.'
+            );
+        }
+
+        const params = new URLSearchParams({
+            model: selectedPhone.id,
+            condition: condition,
+            dataInside: dataInside
+        });
+
+        const response = await fetch('/api/estimate?' + params.toString());
+
+        if (!response.ok) {
+            throw new Error('The backend could not calculate the estimate.');
+        }
+
+        const result = await response.json();
+
+        document.querySelector('#parts').textContent =
+            money(result.partsValueInr);
+
+        document.querySelector('#premium').textContent =
+            '+ ' + money(result.trustPremiumInr);
+
+        document.querySelector('#total').textContent =
+            money(result.totalEstimatedInr);
+
+        document.querySelector('#total2').textContent =
+            money(result.totalEstimatedInr);
+
+        document.querySelector('#pickup').textContent =
+            'Get My ' + money(result.totalEstimatedInr) +
+            ' + Certificate → Book Pickup';
+
+        reason.textContent =
+            result.disclaimer;
+
+    } catch (error) {
+        console.error('SecureCycle valuation error:', error);
+
+        document.querySelector('#parts').textContent = '—';
+        document.querySelector('#premium').textContent = '—';
+        document.querySelector('#total').textContent = '—';
+        document.querySelector('#total2').textContent = '—';
+
+        reason.textContent = error.message;
+
+    } finally {
+        calculateButton.disabled = false;
+        calculateButton.textContent = 'Calculate my value ↗';
+    }
+}
+
+// Calculate only when the user presses the button.
+document.querySelector('#calculate').addEventListener('click', calc);
+
+// Keep pickup action clearly marked as a demonstration.
+document.querySelector('#pickup').addEventListener('click', () => {
+    alert(
+        'Demo only: connect a backend and verified pickup partner to accept real bookings.'
+    );
+});
+
+// Check that the catalog API is reachable when the page opens.
+loadCatalog().catch(error => {
+    console.error('Catalog loading error:', error);
+    document.querySelector('#reason').textContent =
+        'Unable to connect to the phone catalog. Please check that the SecureCycle backend is running.';
+});
+
+</script>
+
+</body>
+</html>
