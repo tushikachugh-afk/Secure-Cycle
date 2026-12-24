@@ -1640,3 +1640,36 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* Home hero */
+#calculator.hero { background: #0b3d2e; color: #fff; }
+#calculator .hero-copy h1, #calculator .hero-lead, #calculator .hero-stats dd { color: #fff; }
+#calculator .hero-stats dt { color: #b7d7c7; }
+#calculator .hero-stats dd.ok { color: #6ee7a8; }
+#calculator .calc-card { color: var(--ink); }
+.hero-art { display: block; width: min(100%, 420px); margin: 0 auto 1rem; background: #e6f4ec; border-radius: 24px; }
+
+/* How it works */
+.how h2 { text-align: center; }
+.how-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; text-align: center; }
+.how-grid img { width: 100%; max-width: 240px; }
+
+/* Login page */
+.login-body { background: #fff; }
+.login { display: grid; grid-template-columns: 1.15fr 1fr; min-height: 100vh; }
+.login-art { background: #0b3d2e; color: #fff; padding: 3rem clamp(1.5rem, 5vw, 4.5rem); display: flex; flex-direction: column; justify-content: center; }
+.login-brand { font-weight: 800; font-size: 1.25rem; color: #6ee7a8; margin: 0 0 1.5rem; }
+.login-art h1 { font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 1.15; margin: 0 0 1rem; }
+.login-art img { width: 100%; max-width: 480px; margin-top: 2rem; background: #e6f4ec; border-radius: 28px; }
+.login-panel { display: grid; place-items: center; padding: 2rem 1.25rem; }
+.login-box { width: min(100%, 360px); }
+.login-box h2 { font-size: 1.8rem; margin: 0; }
+.role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.75rem 0 1.25rem; }
+
+@media (max-width: 760px) {
+  .login, .how-grid { grid-template-columns: 1fr; }
+  .login-art img { display: none; }
+}
+.role-switch .seg-option span { display: block; padding: 0.7rem; text-align: center; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; }
+.role-switch .seg-option input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.role-switch .seg-option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }

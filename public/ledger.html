@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/" aria-label="SecureCycle home">
+      <a class="brand" href="/home" aria-label="SecureCycle home">
         <span class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -24,8 +24,7 @@
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="/">Home &amp; Ops</a>
-        <a href="/#dashboard">Dashboard</a>
+        <a href="/home#calculator">Value Finder</a>
         <a href="/ledger" class="nav-active">SecureLedger</a>
         <a href="/verify">Verify</a>
       </nav>
@@ -43,7 +42,7 @@
         <div>
           <p class="eyebrow">Public Transparency Registry</p>
           <h1>SecureLedger</h1>
-          <p>Anyone can inspect every issued sanitization certificate, verify its SHA-256 hash and previous block link, and open its Solana Devnet anchor on Solscan.</p>
+          <p>Anyone can inspect every issued sanitization certificate, verify its SHA-256 hash and previous block link, and open its Solana Devnet anchor on Solscan when available.</p>
         </div>
         <button id="audit-chain-btn" type="button" class="btn btn-primary">Verify Entire Chain</button>
       </div>
@@ -53,10 +52,7 @@
       <div class="container">
         <div id="chain-banner" class="chain-banner hidden" aria-live="polite"></div>
 
-        <div id="solana-banner" class="solana-note-banner">
-          <span id="solana-banner-text">Loading Solana Devnet status…</span>
-          <span class="mono" style="font-size:0.75rem;" id="ledger-count-summary">—</span>
-        </div>
+        <p id="ledger-count-summary" class="muted" aria-live="polite"></p>
 
         <div class="toolbar-row">
           <input id="ledger-search" type="text" placeholder="Search by Certificate ID, Device ID, owner, model, SHA-256 hash, or report ref…" aria-label="Search public SecureLedger" />
@@ -89,7 +85,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p><strong>SecureLedger</strong> — Public verification page for SecureCycle e-waste sanitization certificates.</p>
-      <p class="muted">All certificates are <strong>DEMO — NOT A VALID CERTIFICATE</strong>.</p>
+      <p class="muted">Ledger entries reflect submitted reports; they do not independently confirm a physical wipe.</p>
     </div>
   </footer>
 
@@ -125,14 +121,13 @@
                     <span class="block-badge">Block #${c.blockIndex}</span>
                     <strong class="mono" style="font-size:1.05rem;">${escHtml(c.certificateId)}</strong>
                     ${solanaBadgeHtml(c.solanaStatus)}
-                    <span class="demo-stamp">DEMO</span>
                   </div>
                   <div style="font-size:0.86rem;color:var(--ink-muted);">
                     ${escHtml(c.deviceModel)} (${escHtml(c.deviceCondition)}) · Owner: <strong>${escHtml(c.ownerName)}</strong> · Device: <span class="mono">${escHtml(c.deviceRecordId)}</span>
                   </div>
                 </div>
                 <div class="btn-group">
-                  ${solscanButtonHtml(c.solanaTxUrl, c.solanaSignature)}
+                  ${solscanButtonHtml(c.solanaTxUrl, c.solanaSignature, 'View on Solscan', c.solanaStatus)}
                   <a class="btn btn-secondary btn-sm" href="/verify?id=${encodeURIComponent(c.certificateId)}">Tamper Check</a>
                 </div>
               </div>
@@ -155,7 +150,7 @@
                 </div>
                 <div>
                   <span>Solana Devnet Signature</span>
-                  <code title="${escHtml(c.solanaSignature || '')}">${escHtml(c.solanaSignature || 'Pending')}</code>
+                  <code>${escHtml(c.solanaStatus === 'CONFIRMED_DEVNET' ? c.solanaSignature : '—')}</code>
                 </div>
               </div>
             </article>`
@@ -195,15 +190,6 @@
         const data = await res.json();
         certificates = data.certificates || [];
         blocks = data.blocks || [];
-
-        const solBanner = document.getElementById('solana-banner');
-        const solText = document.getElementById('solana-banner-text');
-        if (data.solana?.liveSigningConfigured) {
-          solBanner.classList.add('live');
-          solText.innerHTML = `<strong>Live Solana Devnet Active</strong> — Memo transactions anchored via <code>${escHtml(data.solana.walletAddress)}</code>.`;
-        } else {
-          solText.innerHTML = `<strong>Simulated Devnet Anchors</strong> — Set <code>SOLANA_PRIVATE_KEY</code> on the server to broadcast live transactions to Solana Devnet.`;
-        }
 
         document.getElementById('ledger-count-summary').textContent = `${certificates.length} certificates · ${blocks.length} blocks`;
         renderCertificates();

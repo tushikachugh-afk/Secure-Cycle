@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/" aria-label="SecureCycle home">
+      <a class="brand" href="/home" aria-label="SecureCycle home">
         <span class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -24,8 +24,7 @@
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="/">Home &amp; Ops</a>
-        <a href="/#dashboard">Dashboard</a>
+        <a href="/home#calculator">Value Finder</a>
         <a href="/ledger">SecureLedger</a>
         <a href="/verify" class="nav-active">Verify</a>
       </nav>
@@ -94,7 +93,7 @@
 
             <div class="form-row-2">
               <div class="field">
-                <label for="v-model">Phone Model</label>
+                <label for="v-model">Device Model</label>
                 <input id="v-model" type="text" required />
               </div>
               <div class="field">
@@ -131,6 +130,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary btn-block">Run Official Backend Verify Check</button>
+            <p id="v-check-status" class="form-feedback" aria-live="polite"></p>
           </form>
         </div>
 
@@ -230,8 +230,12 @@
         document.getElementById('v-trust').value = cert.trustPremiumInr;
 
         document.getElementById('v-sol-badge').innerHTML = solanaBadgeHtml(cert.solanaStatus);
-        document.getElementById('v-sol-sig').textContent = cert.solanaSignature || 'Pending';
-        document.getElementById('v-solscan-btn').href = cert.solanaTxUrl || 'https://solscan.io/?cluster=devnet';
+        const isLiveSolana = cert.solanaStatus === 'CONFIRMED_DEVNET' && Boolean(cert.solanaTxUrl);
+        document.getElementById('v-sol-sig').textContent = isLiveSolana ? cert.solanaSignature : '—';
+        const vSolscanBtn = document.getElementById('v-solscan-btn');
+        vSolscanBtn.classList.toggle('hidden', !isLiveSolana);
+        if (isLiveSolana) vSolscanBtn.href = cert.solanaTxUrl;
+        else vSolscanBtn.removeAttribute('href');
       }
 
       function renderVerdict(res) {
@@ -316,13 +320,24 @@
       }
 
       async function verifyOnBackend() {
-        const res = await fetch('/api/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(readForm())
-        });
-        const data = await res.json();
-        renderVerdict(data);
+        const status = document.getElementById('v-check-status');
+        status.classList.remove('error');
+        status.textContent = 'Checking with the server…';
+        try {
+          const res = await fetch('/api/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(readForm())
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'The server could not check this certificate.');
+          renderVerdict(data);
+          status.textContent = `Server result: ${data.verified ? 'AUTHENTIC' : 'FAKE'} (checked at ${new Date().toLocaleTimeString()})`;
+          document.getElementById('verdict-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (err) {
+          status.classList.add('error');
+          status.textContent = `Check failed: ${err.message}. Make sure the server is running (npm start).`;
+        }
       }
 
       async function init() {
@@ -356,7 +371,10 @@
           }
         });
 
-        document.getElementById('verify-form').addEventListener('input', verifyLive);
+        document.getElementById('verify-form').addEventListener('input', () => {
+          document.getElementById('v-check-status').textContent = '';
+          verifyLive();
+        });
         document.getElementById('verify-form').addEventListener('submit', (e) => {
           e.preventDefault();
           verifyOnBackend();

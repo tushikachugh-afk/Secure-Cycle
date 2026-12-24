@@ -96,16 +96,14 @@
     if (status === 'CONFIRMED_DEVNET') {
       return '<span class="pill pill-solana-live">Solana Devnet Live</span>';
     }
-    return '<span class="pill pill-warn" title="Set SOLANA_PRIVATE_KEY on server for live Devnet broadcast">Simulated Devnet</span>';
+    return '<span class="pill pill-neutral">Not on-chain</span>';
   }
 
-  function solscanButtonHtml(url, signature, label = 'View on Solscan') {
-    const safeUrl =
-      url ||
-      (signature
-        ? `https://solscan.io/tx/${encodeURIComponent(signature)}?cluster=devnet`
-        : 'https://solscan.io/?cluster=devnet');
-    return `<a class="btn btn-solscan btn-sm" href="${escHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(label)} ↗</a>`;
+  function solscanButtonHtml(url, signature, label = 'View on Solscan', status = 'SIMULATED') {
+    if (status === 'CONFIRMED_DEVNET' && url) {
+      return `<a class="btn btn-solscan btn-sm" href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(label)} ↗</a>`;
+    }
+    return '';
   }
 
   function statusPillClass(status) {

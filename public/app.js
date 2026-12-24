@@ -3,6 +3,14 @@
 
   const { escHtml, formatInr, solanaBadgeHtml, solscanButtonHtml, statusPillClass } = window.SC;
 
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
   const CONDITION_MULT = { Working: 1.0, Cracked: 0.62, Dead: 0.28 };
   const state = {
     catalog: { models: [], sanitizationMethods: [], providers: [], statuses: [] },
@@ -11,14 +19,17 @@
     certificates: [],
     reports: [],
     blocks: [],
-    selectedCertId: null
+    selectedCertId: null,
+    admin: { authenticated: false, username: null }
   };
 
   function calculateValuation(modelIdOrName, condition, dataStillInside) {
-    const model =
-      state.catalog.models.find((m) => m.id === modelIdOrName || m.name === modelIdOrName) ||
-      state.catalog.models[0];
-    if (!model) return { modelId: '', modelName: '', condition, dataStillInside: false, partsValueInr: 0, trustPremiumInr: 0, totalEstimatedInr: 0 };
+    const query = String(modelIdOrName || '').trim();
+    const model = state.catalog.models.find(
+      (m) => m.id === query || m.name.toLowerCase() === query.toLowerCase() ||
+        m.name.toLowerCase() === `${m.brand} ${query}`.toLowerCase()
+    );
+    if (!model) return { modelId: '', modelName: query, condition, dataStillInside: false, partsValueInr: 0, trustPremiumInr: 0, totalEstimatedInr: 0 };
     const validCond = CONDITION_MULT[condition] ? condition : 'Working';
     const partsValueInr = Math.round((model.basePartsInr * CONDITION_MULT[validCond]) / 100) * 100;
     const dataCleared = dataStillInside === false || dataStillInside === 'No';
@@ -47,8 +58,30 @@
     state.reports = data.reports || [];
     state.blocks = data.blocks;
 
-    const badge = document.getElementById('storage-mode-badge');
-    badge.textContent = data.dashboard?.solana?.liveSigningConfigured ? 'SQLite + Solana Live' : 'SQLite + Sim Devnet';
+  }
+
+  async function fetchAdminSession() {
+    const res = await fetch('/api/admin/session', { cache: 'no-store' });
+    if (res.ok) {
+      state.admin = await res.json();
+    } else {
+      state.admin = { authenticated: false, username: null };
+    }
+    renderAdminStatus();
+  }
+
+  function renderAdminStatus() {
+    const isAdmin = state.admin.authenticated;
+    const user = sessionStorage.getItem('sc_user');
+    document.getElementById('admin-status-badge').textContent = isAdmin
+      ? `Admin: ${state.admin.username || 'admin'}`
+      : user ? `User: ${user}` : 'Guest';
+    document.getElementById('logout-btn').textContent = hasSession() ? 'Log out' : 'Log in';
+    document.querySelector('.site-nav a[data-section-tab="dashboard"]').classList.toggle('hidden', !isAdmin);
+  }
+
+  function hasSession() {
+    return state.admin.authenticated || sessionStorage.getItem('sc_role') === 'user';
   }
 
   async function refreshHealth() {
@@ -61,11 +94,8 @@
   }
 
   function populateSelects() {
-    document.getElementById('calc-model').innerHTML = state.catalog.models
-      .map((m) => `<option value="${escHtml(m.id)}">${escHtml(m.name)}</option>`)
-      .join('');
-    document.getElementById('calc-model').value = 'iphone-14';
-
+    document.getElementById('calc-model-options').innerHTML = state.catalog.models
+      .map((model) => `<option value="${escHtml(model.name)}"></option>`).join('');
     const providerOpts = state.catalog.providers
       .map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`)
       .join('');
@@ -82,9 +112,12 @@
     const condition = document.querySelector('input[name="condition"]:checked')?.value || 'Working';
     const dataInside = document.querySelector('input[name="dataInside"]:checked')?.value || 'No';
     const val = calculateValuation(modelId, condition, dataInside);
-    document.getElementById('est-parts').textContent = formatInr(val.partsValueInr);
-    document.getElementById('est-trust').textContent = `+${formatInr(val.trustPremiumInr)}`;
-    document.getElementById('est-total').textContent = formatInr(val.totalEstimatedInr);
+    const priced = val.totalEstimatedInr > 0;
+    document.getElementById('est-parts').textContent = priced ? formatInr(val.partsValueInr) : '—';
+    document.getElementById('est-trust').textContent = priced ? `+${formatInr(val.trustPremiumInr)}` : '—';
+    document.getElementById('est-total').textContent = priced
+      ? formatInr(val.totalEstimatedInr)
+      : modelId.trim() ? 'To be confirmed' : '—';
     return val;
   }
 
@@ -95,15 +128,6 @@
     document.getElementById('kpi-certified').textContent = String(d.certified);
     document.getElementById('kpi-pending').textContent = String(d.pending);
 
-    const banner = document.getElementById('solana-mode-banner');
-    const text = document.getElementById('solana-mode-text');
-    if (d.solana?.liveSigningConfigured) {
-      banner.classList.add('live');
-      text.innerHTML = `<strong>Live Solana Devnet Active:</strong> Reports broadcast Memo transactions from wallet <code>${escHtml(d.solana.walletAddress)}</code>.`;
-    } else {
-      banner.classList.remove('live');
-      text.innerHTML = `<strong>Solana Devnet Demo Mode (Simulated):</strong> Every report auto-generates a SHA-256 hash and simulated Devnet signature + Solscan link. Set <code>SOLANA_PRIVATE_KEY</code> env var on the server to broadcast live Devnet transactions.`;
-    }
   }
 
   function renderPickupManagement() {
@@ -143,7 +167,7 @@
               <div style="font-weight:600;">${escHtml(dev.owner_name)}</div>
               <div style="font-size:0.78rem;color:var(--ink-muted);">${escHtml(dev.phone_model)} · ${escHtml(dev.device_condition)}${dev.pickup_city ? ' · ' + escHtml(dev.pickup_city) : ''}</div>
             </td>
-            <td class="mono">${formatInr(dev.total_estimate_inr)}</td>
+            <td class="mono">${dev.total_estimate_inr ? formatInr(dev.total_estimate_inr) : 'To be confirmed'}</td>
             <td>
               <select class="status-select" data-status-id="${escHtml(dev.id)}" aria-label="Status for ${escHtml(dev.id)}">${opts}</select>
             </td>
@@ -152,23 +176,13 @@
       })
       .join('');
 
-    // Populate Device ID dropdown in Add 3rd Party Report form
-    const repSelect = document.getElementById('rep-device-id');
-    const prev = repSelect.value;
-    const sortedForReport = [...state.devices].sort((a, b) => {
-      const aPend = a.certificate_id ? 1 : 0;
-      const bPend = b.certificate_id ? 1 : 0;
-      return aPend - bPend;
-    });
-    repSelect.innerHTML = sortedForReport
-      .map(
-        (d) =>
-          `<option value="${escHtml(d.id)}">${escHtml(d.id)} · ${escHtml(d.phone_model)} (${escHtml(d.owner_name)}) — ${escHtml(d.status)}</option>`
-      )
+  }
+
+  function renderReportDeviceOptions() {
+    document.getElementById('report-device-options').innerHTML = state.devices
+      .filter((device) => !device.certificate_id && device.status !== 'Certified')
+      .map((device) => `<option value="${escHtml(device.id)}" label="${escHtml(device.phone_model)}"></option>`)
       .join('');
-    if (prev && state.devices.some((d) => d.id === prev)) {
-      repSelect.value = prev;
-    }
   }
 
   function getSelectedCertificate() {
@@ -200,24 +214,70 @@
     document.getElementById('cert-report').textContent = cert.reportReference;
     document.getElementById('cert-method').textContent = cert.sanitizationMethod;
     document.getElementById('cert-date').textContent = cert.completionDate;
-    document.getElementById('cert-value').textContent = formatInr(cert.valueEstimateInr);
+    document.getElementById('cert-value').textContent = cert.valueEstimateInr ? formatInr(cert.valueEstimateInr) : 'To be confirmed';
     document.getElementById('cert-trust').textContent = formatInr(cert.trustPremiumInr);
     document.getElementById('cert-payload-hash').textContent = cert.payloadHash;
     document.getElementById('cert-prev-hash').textContent = cert.previousHash;
     document.getElementById('cert-solana-badge').innerHTML = solanaBadgeHtml(cert.solanaStatus);
-    document.getElementById('cert-solana-sig').textContent = cert.solanaSignature || 'Pending';
-    document.getElementById('cert-solscan-link').href = cert.solanaTxUrl || 'https://solscan.io/?cluster=devnet';
+    const isLiveSolana = cert.solanaStatus === 'CONFIRMED_DEVNET' && Boolean(cert.solanaTxUrl);
+    document.getElementById('cert-solana-sig').textContent = isLiveSolana ? cert.solanaSignature : '—';
+    const solscanLink = document.getElementById('cert-solscan-link');
+    solscanLink.classList.toggle('hidden', !isLiveSolana);
+    if (isLiveSolana) solscanLink.href = cert.solanaTxUrl;
+    else solscanLink.removeAttribute('href');
     document.getElementById('cert-verify-link').href = `/verify?id=${encodeURIComponent(cert.certificateId)}`;
   }
 
   function renderAll() {
     renderDashboard();
     renderPickupManagement();
+    renderReportDeviceOptions();
     renderCertificateSection();
   }
 
+  const HOME_SECTIONS = ['calculator', 'dashboard', 'certificate'];
+
+  function activateSection(sectionId, scrollToTop = true) {
+    let target = HOME_SECTIONS.includes(sectionId) ? sectionId : 'calculator';
+    if (target === 'dashboard' && !state.admin.authenticated) target = 'calculator';
+    for (const id of HOME_SECTIONS) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', id !== target);
+    }
+    document.getElementById('how').classList.toggle('hidden', target !== 'calculator');
+    const cyscanEl = document.getElementById('cyscan');
+    if (cyscanEl) {
+      cyscanEl.classList.toggle('hidden', target !== 'calculator');
+    }
+    document.querySelectorAll('.site-nav a[data-section-tab]').forEach((link) => {
+      const active = link.dataset.sectionTab === target;
+      link.classList.toggle('nav-active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    if (scrollToTop) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   function wireEvents() {
+    document.querySelectorAll('.site-nav a[data-section-tab]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const tab = link.dataset.sectionTab;
+        history.replaceState(null, '', `#${tab}`);
+        activateSection(tab);
+      });
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hashId = window.location.hash.replace('#', '');
+      if (HOME_SECTIONS.includes(hashId)) {
+        activateSection(hashId);
+      }
+    });
+
+    document.getElementById('value-form').addEventListener('input', updateCalculator);
     document.getElementById('value-form').addEventListener('change', updateCalculator);
+    document.getElementById('value-form').addEventListener('submit', (e) => e.preventDefault());
     document.getElementById('pickup-search').addEventListener('input', renderPickupManagement);
     document.getElementById('pickup-status-filter').addEventListener('change', renderPickupManagement);
 
@@ -226,14 +286,40 @@
       const sel = e.target.closest('select[data-status-id]');
       if (!sel) return;
       const id = sel.dataset.statusId;
-      const res = await fetch(`/api/pickups/${encodeURIComponent(id)}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: sel.value })
-      });
-      if (res.ok) {
+      const fb = document.getElementById('pickup-status-feedback');
+      fb.classList.remove('error');
+      fb.textContent = `Updating ${id} status…`;
+
+      try {
+        const res = await fetch(`/api/pickups/${encodeURIComponent(id)}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: sel.value })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 401) {
+          location.href = '/';
+          return;
+        }
+
+        if (!res.ok) {
+          await fetchState();
+          renderAll();
+          fb.classList.add('error');
+          fb.textContent = data.error || `Failed to update status for ${id}.`;
+          return;
+        }
+
         await fetchState();
         renderAll();
+        fb.classList.remove('error');
+        fb.textContent = `Updated ${data.device?.id || id} status to "${data.device?.status || sel.value}".`;
+      } catch (err) {
+        await fetchState().catch(() => {});
+        renderAll();
+        fb.classList.add('error');
+        fb.textContent = err.message || `Failed to update status for ${id}.`;
       }
     });
 
@@ -244,14 +330,15 @@
         document.getElementById('rep-device-id').value = devId;
         const dev = state.devices.find((d) => d.id === devId);
         if (dev) document.getElementById('rep-provider').value = dev.provider_name;
-        document.getElementById('add-report').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('rep-device-id').focus();
         return;
       }
       const viewBtn = e.target.closest('button[data-view-cert]');
       if (viewBtn) {
         state.selectedCertId = viewBtn.dataset.viewCert;
         renderCertificateSection();
-        document.getElementById('certificate').scrollIntoView({ behavior: 'smooth' });
+        history.replaceState(null, '', '#certificate');
+        activateSection('certificate');
       }
     });
 
@@ -264,14 +351,14 @@
       fb.classList.remove('error');
       card.classList.add('hidden');
       submitBtn.disabled = true;
-      fb.textContent = 'Generating SHA-256 hash and anchoring to Solana Devnet…';
+      fb.textContent = 'Saving report to SecureLedger…';
 
       try {
         const res = await fetch('/api/reports', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            deviceRecordId: document.getElementById('rep-device-id').value,
+            deviceRecordId: document.getElementById('rep-device-id').value.trim(),
             sanitizationMethod: document.getElementById('rep-method').value,
             completionDate: document.getElementById('rep-date').value,
             reportReference: document.getElementById('rep-ref').value.trim(),
@@ -280,6 +367,10 @@
           })
         });
         const data = await res.json();
+        if (res.status === 401) {
+          location.href = '/';
+          return;
+        }
         if (!res.ok) throw new Error(data.error || 'Could not submit report');
 
         await fetchState();
@@ -298,12 +389,13 @@
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
             ${solanaBadgeHtml(data.certificate.solanaStatus)}
-            ${solscanButtonHtml(data.certificate.solanaTxUrl, data.certificate.solanaSignature)}
+            ${solscanButtonHtml(data.certificate.solanaTxUrl, data.certificate.solanaSignature, 'View on Solscan', data.certificate.solanaStatus)}
             <a class="btn btn-secondary btn-sm" href="/verify?id=${encodeURIComponent(data.certificate.certificateId)}">Verify</a>
           </div>
         `;
         document.getElementById('rep-ref').value = '';
         document.getElementById('rep-notes').value = '';
+        document.getElementById('rep-date').value = getTodayIsoDate();
       } catch (err) {
         fb.classList.add('error');
         fb.textContent = err.message || 'Failed to submit report.';
@@ -336,19 +428,40 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${cert.certificateId}-demo-certificate.json`;
+      a.download = `${cert.certificateId}-certificate.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
 
     document.getElementById('print-cert-btn').addEventListener('click', () => window.print());
 
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (hasSession()) await fetch('/api/admin/logout', { method: 'POST' });
+      sessionStorage.removeItem('sc_role');
+      sessionStorage.removeItem('sc_user');
+      location.href = '/';
+    });
+
     // Pickup modal
     const modal = document.getElementById('pickup-modal');
     const openModal = () => {
+      if (!hasSession()) {
+        location.href = '/';
+        return;
+      }
       const val = updateCalculator();
+      const modelInput = document.getElementById('calc-model');
+      if (!modelInput.value.trim()) {
+        activateSection('calculator');
+        modelInput.setCustomValidity('Type your device model first.');
+        modelInput.reportValidity();
+        modelInput.setCustomValidity('');
+        return;
+      }
+      const owner = document.getElementById('pickup-owner');
+      if (!state.admin.authenticated && !owner.value) owner.value = sessionStorage.getItem('sc_user') || '';
       document.getElementById('modal-device-label').textContent = `${val.modelName} · ${val.condition}`;
-      document.getElementById('modal-estimate-label').textContent = formatInr(val.totalEstimatedInr);
+      document.getElementById('modal-estimate-label').textContent = val.totalEstimatedInr ? formatInr(val.totalEstimatedInr) : 'Value to be confirmed';
       document.getElementById('pickup-feedback').textContent = '';
       modal.showModal();
     };
@@ -372,7 +485,7 @@
             ownerContact: document.getElementById('pickup-contact').value.trim(),
             pickupCity: document.getElementById('pickup-city').value.trim(),
             providerName: document.getElementById('pickup-provider').value,
-            phoneModel: val.modelId,
+            phoneModel: val.modelId || val.modelName,
             condition: val.condition,
             dataStillInside: val.dataStillInside ? 'Yes' : 'No'
           })
@@ -386,8 +499,10 @@
         fb.textContent = `Booking ${data.device.id} saved!`;
         setTimeout(() => {
           modal.close();
-          document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
-        }, 550);
+          if (!state.admin.authenticated) return;
+          history.replaceState(null, '', '#dashboard');
+          activateSection('dashboard');
+        }, 1800);
       } catch (err) {
         fb.classList.add('error');
         fb.textContent = err.message || 'Could not save pickup.';
@@ -396,16 +511,32 @@
   }
 
   async function init() {
-    await fetchState();
+    await fetchAdminSession();
+    if (hasSession()) {
+      await fetchState();
+    } else {
+      const [catalog, certificates] = await Promise.all([
+        fetch('/api/catalog'),
+        fetch('/api/certificates')
+      ]);
+      if (!catalog.ok || !certificates.ok) throw new Error('Could not load public records.');
+      state.catalog = await catalog.json();
+      state.certificates = (await certificates.json()).certificates;
+    }
     populateSelects();
+    document.getElementById('rep-date').value = getTodayIsoDate();
     updateCalculator();
     renderAll();
     await refreshHealth();
     wireEvents();
+    const initialTab = window.location.hash.replace('#', '');
+    activateSection(HOME_SECTIONS.includes(initialTab) ? initialTab : 'calculator', false);
   }
 
   init().catch((err) => {
     console.error(err);
-    document.getElementById('storage-mode-badge').textContent = 'API Offline';
+    const feedback = document.getElementById('app-feedback');
+    feedback.textContent = 'Could not load SecureCycle. Please reload and try again.';
+    feedback.classList.remove('hidden');
   });
 })();
